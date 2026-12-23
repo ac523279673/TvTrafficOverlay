@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     private Prefs prefs;
     private TextView tvOverlayPerm;
     private TextView tvUsagePerm;
+    private TextView tvRevivalPerm;
     private TextView tvHint;
     private Button btnToggle;
     private Button btnBg;
@@ -80,6 +81,7 @@ public class MainActivity extends Activity {
 
         tvOverlayPerm = findViewById(R.id.tv_perm_overlay);
         tvUsagePerm = findViewById(R.id.tv_perm_usage);
+        tvRevivalPerm = findViewById(R.id.tv_perm_revival);
         tvHint = findViewById(R.id.tv_hint);
         btnToggle = findViewById(R.id.btn_toggle);
         btnBg = findViewById(R.id.btn_bg);
@@ -105,6 +107,13 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 openUsageSettings();
+            }
+        });
+
+        findViewById(R.id.btn_grant_revival).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openRevivalSettings();
             }
         });
 
@@ -535,6 +544,34 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 通知监听服务是否已在系统通知使用权列表中授权（进程复活通道） */
+    private boolean revivalEnabled() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP_MR1) return true;
+        try {
+            // 常量名在部分平台 stub jar 中被裁剪，这里直接用字符串键
+            String flat = Settings.Secure.getString(getContentResolver(),
+                    "enabled_notification_listeners");
+            if (flat == null || flat.length() == 0) return false;
+            String pkg = getPackageName();
+            for (String row : flat.split(":")) {
+                if (row.contains(pkg)) return true;
+            }
+            return false;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void openRevivalSettings() {
+        try {
+            // 常量名在部分平台 stub jar 中被裁剪，直接用系统动作字符串
+            startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+            toast(R.string.toast_open_revival_page);
+        } catch (Exception e) {
+            openOverlaySettings();
+        }
+    }
+
     // ------------------------------------------------------------ 状态
 
     /**
@@ -565,6 +602,10 @@ public class MainActivity extends Activity {
         if (grantUsage != null) {
             grantUsage.setVisibility(usageNeeded ? View.VISIBLE : View.GONE);
         }
+
+        boolean revivalOk = revivalEnabled();
+        tvRevivalPerm.setText(getString(R.string.perm_revival_fmt, grantText(revivalOk)));
+        tvRevivalPerm.setTextColor(revivalOk ? 0xFF6EE7A8 : 0xFFFF7B72);
 
         boolean on = OverlayService.running || prefs.enabled();
         btnToggle.setText(on ? R.string.btn_overlay_on : R.string.btn_overlay_off);
