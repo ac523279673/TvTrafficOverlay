@@ -64,9 +64,16 @@ public class OverlayService extends Service {
     private final TrafficSampler sampler = new TrafficSampler();
     private Prefs prefs;
 
-    /** 看门狗：检测悬浮窗被系统/桌面层收走（isAttachedToWindow 变 false）后自动重新挂载 */
+    /**
+     * 看门狗：检测悬浮窗被系统/桌面层收走（isAttachedToWindow 变 false）后自动重新挂载。
+     * 重试退避节奏借鉴 Aerial RevivalListener：健康时 2 秒一轮，重挂失败后逐级拉长，
+     * 避免在窗口服务异常时高频 addView 空跑。
+     */
     private static final long WATCHDOG_INTERVAL_MS = 2000L;
-    private static final int WATCHDOG_MAX_RETRY = 10;
+    private static final long[] WATCHDOG_RETRY_DELAYS_MS = {
+            5000L, 5000L, 10000L, 15000L, 30000L, 60000L
+    };
+    private static final int WATCHDOG_MAX_RETRY = WATCHDOG_RETRY_DELAYS_MS.length;
     private int watchdogRetry = 0;
 
     private final Runnable watchdogTask = new Runnable() {
@@ -183,9 +190,11 @@ public class OverlayService extends Service {
     private void scheduleWatchdog() {
         if (!running) return;
         handler.removeCallbacks(watchdogTask);
-        if (container != null) {
-            handler.postDelayed(watchdogTask, WATCHDOG_INTERVAL_MS);
-        }
+        if (container == null) return;
+        long delay = watchdogRetry == 0
+                ? WATCHDOG_INTERVAL_MS
+                : WATCHDOG_RETRY_DELAYS_MS[Math.min(watchdogRetry - 1, WATCHDOG_RETRY_DELAYS_MS.length - 1)];
+        handler.postDelayed(watchdogTask, delay);
     }
 
     // ---------------------------------------------------------------- 生命周期
