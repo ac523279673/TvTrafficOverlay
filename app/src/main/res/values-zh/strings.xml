@@ -11,6 +11,8 @@
     <string name="perm_usage_checking">应用流量统计权限：检测中…</string>
     <string name="perm_overlay_fmt">悬浮窗权限：%1$s</string>
     <string name="perm_usage_fmt">应用流量统计权限：%1$s</string>
+    <string name="perm_revival_checking">复活服务：检测中…</string>
+    <string name="perm_revival_fmt">复活服务：%1$s</string>
     <string name="status_granted">已授权</string>
     <string name="status_denied">未授权</string>
     <string name="status_not_needed">无需授权</string>
@@ -19,6 +21,7 @@
     <string name="btn_overlay_off">开启悬浮窗</string>
     <string name="btn_grant_overlay">授予悬浮窗权限</string>
     <string name="btn_grant_usage">授予流量统计权限</string>
+    <string name="btn_grant_revival">开启复活服务</string>
     <string name="btn_usage">应用流量排行</string>
     <string name="btn_autostart_on">开机自启：开</string>
     <string name="btn_autostart_off">开机自启：关</string>
@@ -63,6 +66,7 @@
     <string name="toast_missing_overlay_perm">缺少悬浮窗权限，请先授予</string>
     <string name="toast_open_overlay_page">请打开「允许显示在其他应用上层」</string>
     <string name="toast_open_usage_page">请找到本应用并允许访问使用记录</string>
+    <string name="toast_open_revival_page">在通知使用权列表中允许本应用</string>
     <string name="toast_no_settings_page">本机没有该设置页，请用 adb 授权（见下方说明）</string>
     <string name="toast_open_app_page">已打开应用设置（Android 6.0 以下悬浮窗权限在安装时授予）</string>
     <string name="toast_usage_legacy">Android 6.0 以下没有「使用情况访问」，排行只统计本次开机以来的流量</string>
