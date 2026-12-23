@@ -53,6 +53,15 @@
             android:textColor="#FFB8C7D6"
             android:textSize="15sp" />
 
+        <TextView
+            android:id="@+id/tv_perm_revival"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/perm_revival_checking"
+            android:textColor="#FFB8C7D6"
+            android:textSize="15sp" />
+
         <!-- 英文文案比中文长，窄屏（1280×720 的电视约 757dp 可用宽度）会放不下，
              这里允许横向滚动：焦点走到哪个按钮，容器自动滚到哪个 -->
         <HorizontalScrollView
@@ -87,6 +96,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/btn_grant_usage" />
+
+                <Button
+                    android:id="@+id/btn_grant_revival"
+                    style="@style/TvButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/btn_grant_revival" />
 
                 <Button
                     android:id="@+id/btn_usage"
