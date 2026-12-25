@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'release/RELEASE.json'
+      - 'release/publish.py'
       - '.github/workflows/release.yml'
   workflow_dispatch:
 
@@ -21,30 +22,4 @@ jobs:
       - name: Publish release from release/RELEASE.json
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          eval "$(python3 - <<'PY'
-import json, shlex
-d = json.load(open('release/RELEASE.json', encoding='utf-8'))
-print('VERSION=' + shlex.quote(str(d['version'])))
-print('VERSION_CODE=' + shlex.quote(str(d['version_code'])))
-print('APK_URL=' + shlex.quote(str(d['apk_url'])))
-print('SHA256=' + shlex.quote(str(d['sha256']).lower()))
-print('TITLE=' + shlex.quote(str(d['title'])))
-PY
-)"
-          TAG="v${VERSION}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; nothing to do."
-            exit 0
-          fi
-          APK="TVOverlay-${VERSION}.apk"
-          curl -fL --retry 3 --retry-delay 2 -A "TVOverlay-release-bot" -o "$APK" "$APK_URL"
-          echo "${SHA256}  ${APK}" | sha256sum -c -
-          python3 - <<'PY'
-import json
-d = json.load(open('release/RELEASE.json', encoding='utf-8'))
-body = d.get('changelog', '').rstrip() + "\n\n<!-- versionCode: %s -->\n" % d['version_code']
-open('release-notes.md', 'w', encoding='utf-8').write(body)
-PY
-          gh release create "$TAG" "$APK" --title "$TITLE" --notes-file release-notes.md
+        run: python3 release/publish.py
