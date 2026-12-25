@@ -1,8 +1,9 @@
 {
   "version": "1.37",
   "version_code": 42,
-  "apk_url": "https://aka.doubaocdn.com/s/8rdXMLHiCG",
-  "sha256": "d410040366e10c7d46c88f4aa8824ca1b92fcb362a904745d47888bbbae7c4a4",
+  "apk_url": "https://aka.doubaocdn.com/s/55oea0ErrP",
+  "apk_mirror": "https://aka.doubaocdn.com/s/55oea0ErrP",
+  "sha256": "79add3a8de262b7a85fd0260b8557e1de3431eed11e2947d0c8c34b69395b5d2",
   "title": "v1.37 · 更新通道改为 GitHub Releases",
-  "changelog": "- 应用内「检查更新」改为读取 GitHub Releases 的 Latest Release 与 APK 附件，不再读取飞书云文档\n- Release 正文作为更新说明，APK 附件直接下载；下载后仍校验包名、versionCode 与签名\n- 设置页更新说明、错误提示与「打开通道」按钮同步改为 GitHub Releases 文案\n- 其余功能与界面保持不变（基于 v1.36）"
+  "changelog": "- 应用内「检查更新」改为读取 GitHub Releases 的 Latest Release 与 APK 附件，不再读取飞书云文档\n- Release 正文作为更新说明，APK 附件直接下载；下载后仍校验包名、versionCode 与签名\n- 如果 GitHub 附件在当前网络下连接超时，会自动改用 Release 中指定的备用下载地址，仍校验同一安装包\n- 设置页更新说明、错误提示与「打开通道」按钮同步改为 GitHub Releases 文案\n- 其余功能与界面保持不变（基于 v1.36）"
 }
