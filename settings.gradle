@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "TvTrafficOverlay"
+rootProject.name = "TVOverlay"
 include ':app'

@@ -1,309 +1,3149 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF0E1218"
-    android:fillViewport="true">
+    android:background="@drawable/deck_bg_screen"
+    android:orientation="horizontal"
+    android:paddingLeft="20dp"
+    android:paddingTop="16dp"
+    android:paddingRight="20dp"
+    android:paddingBottom="12dp">
 
+    <!-- ==================== 左侧纵向导航：品牌 / 4 页 / 样式预览 ==================== -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingLeft="48dp"
-        android:paddingTop="32dp"
-        android:paddingRight="48dp"
-        android:paddingBottom="32dp">
+        android:layout_width="155dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textColor="#FFF2F7FC"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/main_subtitle"
-            android:textColor="#FF7E93A8"
-            android:textSize="14sp" />
-
-        <TextView
-            style="@style/SectionTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/section_permissions" />
-
-        <TextView
-            android:id="@+id/tv_perm_overlay"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:text="@string/perm_overlay_checking"
-            android:textColor="#FFB8C7D6"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/tv_perm_usage"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/perm_usage_checking"
-            android:textColor="#FFB8C7D6"
-            android:textSize="15sp" />
-
-        <!-- 英文文案比中文长，窄屏（1280×720 的电视约 757dp 可用宽度）会放不下，
-             这里允许横向滚动：焦点走到哪个按钮，容器自动滚到哪个 -->
-        <HorizontalScrollView
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:scrollbars="none">
+            android:layout_height="30dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="29dp"
+                android:layout_height="29dp"
+                android:background="@drawable/deck_bg_logo">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="monospace"
+                    android:tag="mono"
+                    android:text="TV"
+                    android:textColor="@color/deck_accent"
+                    android:textSize="7sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginLeft="7dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="@string/app_name"
+                    android:textColor="@color/deck_text"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:fontFamily="monospace"
+                    android:singleLine="true"
+                    android:tag="mono"
+                    android:text="@string/deck_rail_sub"
+                    android:textColor="#FF6E7681"
+                    android:textSize="5.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="13dp"
+            android:layout_marginBottom="5dp"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.14"
+            android:paddingLeft="8dp"
+            android:tag="mono"
+            android:text="@string/deck_rail_settings"
+            android:textColor="#FF6E7681"
+            android:textSize="6.5sp" />
+
+        <!-- 01 权限与保活 -->
+        <LinearLayout
+            android:id="@+id/tab_perms"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/deck_sel_nav"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="2dp"
+                android:layout_height="match_parent"
+                android:background="@color/deck_sel_nav_bar"
+                android:duplicateParentState="true" />
+
+            <TextView
+                android:layout_width="16dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6dp"
+                android:duplicateParentState="true"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:tag="mono"
+                android:text="01"
+                android:textColor="@color/deck_sel_nav_num"
+                android:textSize="7sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="7dp"
+                android:layout_weight="1"
+                android:duplicateParentState="true"
+                android:singleLine="true"
+                android:text="@string/tab_perms"
+                android:textColor="@color/deck_sel_nav_text"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="12dp"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="5dp"
+                android:duplicateParentState="true"
+                android:gravity="center"
+                android:text="→"
+                android:textColor="@color/deck_sel_nav_arrow"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- 02 布局 -->
+        <LinearLayout
+            android:id="@+id/tab_layout"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/deck_sel_nav"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="2dp"
+                android:layout_height="match_parent"
+                android:background="@color/deck_sel_nav_bar"
+                android:duplicateParentState="true" />
+
+            <TextView
+                android:layout_width="16dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6dp"
+                android:duplicateParentState="true"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:tag="mono"
+                android:text="02"
+                android:textColor="@color/deck_sel_nav_num"
+                android:textSize="7sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="7dp"
+                android:layout_weight="1"
+                android:duplicateParentState="true"
+                android:singleLine="true"
+                android:text="@string/tab_layout"
+                android:textColor="@color/deck_sel_nav_text"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="12dp"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="5dp"
+                android:duplicateParentState="true"
+                android:gravity="center"
+                android:text="→"
+                android:textColor="@color/deck_sel_nav_arrow"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- 03 样式与画面 -->
+        <LinearLayout
+            android:id="@+id/tab_style"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/deck_sel_nav"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="2dp"
+                android:layout_height="match_parent"
+                android:background="@color/deck_sel_nav_bar"
+                android:duplicateParentState="true" />
+
+            <TextView
+                android:layout_width="16dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6dp"
+                android:duplicateParentState="true"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:tag="mono"
+                android:text="03"
+                android:textColor="@color/deck_sel_nav_num"
+                android:textSize="7sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="7dp"
+                android:layout_weight="1"
+                android:duplicateParentState="true"
+                android:singleLine="true"
+                android:text="@string/tab_style"
+                android:textColor="@color/deck_sel_nav_text"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="12dp"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="5dp"
+                android:duplicateParentState="true"
+                android:gravity="center"
+                android:text="→"
+                android:textColor="@color/deck_sel_nav_arrow"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- 04 更新与关于 -->
+        <LinearLayout
+            android:id="@+id/tab_about"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/deck_sel_nav"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="2dp"
+                android:layout_height="match_parent"
+                android:background="@color/deck_sel_nav_bar"
+                android:duplicateParentState="true" />
+
+            <TextView
+                android:layout_width="16dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6dp"
+                android:duplicateParentState="true"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:tag="mono"
+                android:text="04"
+                android:textColor="@color/deck_sel_nav_num"
+                android:textSize="7sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="7dp"
+                android:layout_weight="1"
+                android:duplicateParentState="true"
+                android:singleLine="true"
+                android:text="@string/tab_about"
+                android:textColor="@color/deck_sel_nav_text"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="12dp"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="5dp"
+                android:duplicateParentState="true"
+                android:gravity="center"
+                android:text="→"
+                android:textColor="@color/deck_sel_nav_arrow"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- 侧栏样式预览 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="132dp"
+            android:background="@drawable/deck_bg_card"
+            android:orientation="vertical"
+            android:paddingLeft="8dp"
+            android:paddingTop="7dp"
+            android:paddingRight="8dp"
+            android:paddingBottom="6dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <Button
-                    android:id="@+id/btn_toggle"
-                    style="@style/TvButton"
-                    android:layout_width="wrap_content"
+                <TextView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:minWidth="190dp"
-                    android:text="@string/btn_overlay_off" />
+                    android:layout_weight="1"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.1"
+                    android:singleLine="true"
+                    android:tag="mono"
+                    android:text="@string/deck_preview_title"
+                    android:textColor="@color/deck_text3"
+                    android:textSize="5.8sp" />
 
-                <Button
-                    android:id="@+id/btn_grant_overlay"
-                    style="@style/TvButton"
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/btn_grant_overlay" />
-
-                <Button
-                    android:id="@+id/btn_grant_usage"
-                    style="@style/TvButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/btn_grant_usage" />
-
-                <Button
-                    android:id="@+id/btn_usage"
-                    style="@style/TvButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/btn_usage" />
-
-                <Button
-                    android:id="@+id/btn_autostart"
-                    style="@style/TvButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginRight="0dp"
-                    android:text="@string/btn_autostart_on" />
+                    android:singleLine="true"
+                    android:text="@string/deck_preview_caption"
+                    android:textColor="#FF5E6773"
+                    android:textSize="6.2sp" />
             </LinearLayout>
-        </HorizontalScrollView>
 
-        <TextView
-            style="@style/SectionTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/section_position" />
+            <FrameLayout
+                android:id="@+id/preview_rail_canvas"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/deck_bg_stage">
 
-        <LinearLayout
-            android:id="@+id/row_corners"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|left"
+                    android:layout_margin="5dp"
+                    android:background="@drawable/deck_bg_preview_pill"
+                    android:orientation="vertical"
+                    android:paddingLeft="5dp"
+                    android:paddingTop="4dp"
+                    android:paddingRight="5dp"
+                    android:paddingBottom="4dp">
 
-            <Button
-                android:id="@+id/btn_tl"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
+                    <TextView
+                        android:id="@+id/tv_rail_up"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:text="↑ 2.3MB/s"
+                        android:textColor="@color/deck_amber"
+                        android:textSize="6.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_rail_down"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:singleLine="true"
+                        android:text="↓ 8.7KB/s"
+                        android:textColor="@color/deck_sky"
+                        android:textSize="6.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|right"
+                    android:layout_margin="5dp"
+                    android:background="@drawable/deck_bg_preview_pill"
+                    android:orientation="vertical"
+                    android:paddingLeft="5dp"
+                    android:paddingTop="4dp"
+                    android:paddingRight="5dp"
+                    android:paddingBottom="4dp">
+
+                    <TextView
+                        android:id="@+id/tv_rail_specs_1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:text="SDR · 自适应"
+                        android:textColor="@color/deck_accent"
+                        android:textSize="5.5sp" />
+
+                    <TextView
+                        android:id="@+id/tv_rail_specs_2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:singleLine="true"
+                        android:text="60Hz · 4.8Mbps"
+                        android:textColor="@color/deck_sky"
+                        android:textSize="5.5sp" />
+
+                    <TextView
+                        android:id="@+id/tv_rail_specs_3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:singleLine="true"
+                        android:text="HEVC · 10bit"
+                        android:textColor="@color/deck_mint"
+                        android:textSize="5.5sp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/corner_tl" />
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/btn_bl"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/corner_bl" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="monospace"
+                    android:singleLine="true"
+                    android:tag="mono"
+                    android:text="TV OVERLAY"
+                    android:textColor="#FF5E6773"
+                    android:textSize="5.5sp" />
 
-            <Button
-                android:id="@+id/btn_tr"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/corner_tr" />
-
-            <Button
-                android:id="@+id/btn_br"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="0dp"
-                android:text="@string/corner_br" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:singleLine="true"
+                    android:tag="mono"
+                    android:text="自适应"
+                    android:textColor="#FF5E6773"
+                    android:textSize="5.5sp" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/row_nudge"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btn_left"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="96dp"
-                android:text="@string/nudge_left" />
-
-            <Button
-                android:id="@+id/btn_right"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="96dp"
-                android:text="@string/nudge_right" />
-
-            <Button
-                android:id="@+id/btn_up"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="96dp"
-                android:text="@string/nudge_up" />
-
-            <Button
-                android:id="@+id/btn_center"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/btn_center" />
-
-            <Button
-                android:id="@+id/btn_down"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="96dp"
-                android:text="@string/nudge_down" />
-
-            <Button
-                android:id="@+id/btn_step"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="0dp"
-                android:text="@string/step_default" />
-        </LinearLayout>
-
-        <TextView
-            style="@style/SectionTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/section_style" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btn_size_minus"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/btn_size_minus" />
-
-            <Button
-                android:id="@+id/btn_size_plus"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/btn_size_plus" />
-
-            <Button
-                android:id="@+id/btn_bg"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/btn_bg_transparent" />
-
-            <Button
-                android:id="@+id/btn_lock"
-                style="@style/TvButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="0dp"
-                android:text="@string/btn_lock_off" />
-
-        </LinearLayout>
-
-        <TextView
-            style="@style/SectionTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/section_color" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="10dp"
+            android:layout_marginTop="5dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginRight="12dp"
-                android:minWidth="64dp"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
                 android:singleLine="true"
-                android:text="@string/label_down"
-                android:textColor="#FFB8C7D6"
-                android:textSize="15sp" />
-
-            <LinearLayout
-                android:id="@+id/palette_down"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+                android:tag="mono"
+                android:text="TV SAFE AREA 40px"
+                android:textColor="#FF4F5663"
+                android:textSize="5sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginRight="12dp"
-                android:minWidth="64dp"
+                android:fontFamily="monospace"
                 android:singleLine="true"
-                android:text="@string/label_up"
-                android:textColor="#FFB8C7D6"
-                android:textSize="15sp" />
-
-            <LinearLayout
-                android:id="@+id/palette_up"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal" />
+                android:tag="mono"
+                android:text="ANDROID TV"
+                android:textColor="#FF4F5663"
+                android:textSize="5sp" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/tv_hint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:lineSpacingExtra="5dp"
-            android:textColor="#FF93A7BA"
-            android:textSize="13sp" />
     </LinearLayout>
-</ScrollView>
+
+    <!-- 侧栏分隔线 -->
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:layout_marginLeft="20dp"
+        android:layout_marginRight="19dp"
+        android:background="@drawable/deck_rail_line" />
+
+    <!-- ==================== 右侧工作区 ==================== -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- 顶部标题 + 两个总开关 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_page_eyebrow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.12"
+                        android:singleLine="true"
+                        android:tag="mono"
+                        android:text="@string/deck_page_eyebrow_perms"
+                        android:textColor="@color/deck_accent"
+                        android:textSize="6.5sp" />
+
+                    <TextView
+                        android:id="@+id/tv_lock_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="7dp"
+                        android:background="@drawable/deck_bg_badge_lock"
+                        android:paddingLeft="6dp"
+                        android:paddingTop="2dp"
+                        android:paddingRight="6dp"
+                        android:paddingBottom="2dp"
+                        android:singleLine="true"
+                        android:text="@string/status_locked"
+                        android:textColor="@color/deck_amber"
+                        android:textSize="6sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_page_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:singleLine="true"
+                    android:text="@string/deck_page_title_perms"
+                    android:textColor="@color/deck_text"
+                    android:textSize="18.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_page_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="@string/deck_page_sub_perms"
+                    android:textColor="@color/deck_text3"
+                    android:textSize="8sp" />
+            </LinearLayout>
+
+            <!-- 流量悬浮窗总开关 -->
+            <LinearLayout
+                android:id="@+id/btn_toggle"
+                android:layout_width="128dp"
+                android:layout_height="46dp"
+                android:background="@drawable/deck_sel_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="8dp"
+                android:paddingRight="4dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:text="@string/row_overlay_label"
+                        android:textColor="@color/deck_text"
+                        android:textSize="8.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_run_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:drawableLeft="@drawable/deck_dot_status"
+                        android:drawablePadding="3dp"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:text="@string/status_stopped"
+                        android:textColor="@color/deck_mint"
+                        android:textSize="7sp" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/switch_overlay"
+                    style="@style/DeckSwitch" />
+            </LinearLayout>
+
+            <!-- 画面信息悬浮窗总开关 -->
+            <LinearLayout
+                android:id="@+id/btn_toggle_specs"
+                android:layout_width="128dp"
+                android:layout_height="46dp"
+                android:layout_marginLeft="7dp"
+                android:background="@drawable/deck_sel_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="8dp"
+                android:paddingRight="4dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:text="@string/row_specs_label"
+                        android:textColor="@color/deck_text"
+                        android:textSize="8.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_specs_state"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:drawableLeft="@drawable/deck_dot_status"
+                        android:drawablePadding="3dp"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:text="@string/status_stopped"
+                        android:textColor="@color/deck_text3"
+                        android:textSize="7sp" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/switch_specs"
+                    style="@style/DeckSwitch" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 页面容器 -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="7dp"
+            android:layout_weight="1">
+
+            <!-- ==================== 页面：权限与保活 ==================== -->
+            <LinearLayout
+                android:id="@+id/page_perms"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
+
+                    <!-- 四张权限卡 -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="139dp"
+                        android:orientation="horizontal">
+
+                        <!-- 悬浮窗权限 -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginRight="9dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/deck_bg_card"
+                            android:orientation="vertical"
+                            android:padding="9dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="22dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <FrameLayout
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:background="@drawable/deck_bg_iconbox">
+
+                                    <View
+                                        android:layout_width="5dp"
+                                        android:layout_height="5dp"
+                                        android:layout_gravity="center"
+                                        android:background="@drawable/deck_dot_accent" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:id="@+id/tv_perm_overlay"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="5dp"
+                                    android:background="@drawable/deck_bg_pill_neutral"
+                                    android:paddingLeft="6dp"
+                                    android:paddingTop="2dp"
+                                    android:paddingRight="6dp"
+                                    android:paddingBottom="2dp"
+                                    android:singleLine="true"
+                                    android:text="@string/perm_overlay_checking"
+                                    android:textColor="#FFB8C0CC"
+                                    android:textSize="7sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:singleLine="true"
+                                android:text="@string/deck_perm_overlay_title"
+                                android:textColor="@color/deck_text"
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:lineSpacingExtra="1dp"
+                                android:maxLines="2"
+                                android:text="@string/deck_perm_overlay_desc"
+                                android:textColor="@color/deck_text3"
+                                android:textSize="7.5sp" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <Button
+                                android:id="@+id/btn_grant_overlay"
+                                style="@style/DeckPermButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="21dp"
+                                android:text="@string/btn_grant_overlay" />
+                        </LinearLayout>
+
+                        <!-- 流量统计权限 -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginRight="9dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/deck_bg_card"
+                            android:orientation="vertical"
+                            android:padding="9dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="22dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <FrameLayout
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:background="@drawable/deck_bg_iconbox">
+
+                                    <View
+                                        android:layout_width="5dp"
+                                        android:layout_height="5dp"
+                                        android:layout_gravity="center"
+                                        android:background="@drawable/deck_dot_accent" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:id="@+id/tv_perm_usage"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="5dp"
+                                    android:background="@drawable/deck_bg_pill_neutral"
+                                    android:paddingLeft="6dp"
+                                    android:paddingTop="2dp"
+                                    android:paddingRight="6dp"
+                                    android:paddingBottom="2dp"
+                                    android:singleLine="true"
+                                    android:text="@string/perm_usage_checking"
+                                    android:textColor="#FFB8C0CC"
+                                    android:textSize="7sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:singleLine="true"
+                                android:text="@string/deck_perm_usage_title"
+                                android:textColor="@color/deck_text"
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:lineSpacingExtra="1dp"
+                                android:maxLines="2"
+                                android:text="@string/deck_perm_usage_desc"
+                                android:textColor="@color/deck_text3"
+                                android:textSize="7.5sp" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <Button
+                                android:id="@+id/btn_grant_usage"
+                                style="@style/DeckPermButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="21dp"
+                                android:text="@string/btn_grant_usage" />
+                        </LinearLayout>
+
+                        <!-- 无障碍服务 -->
+                        <LinearLayout
+                            android:id="@+id/row_accessibility"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginRight="9dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/deck_bg_card"
+                            android:orientation="vertical"
+                            android:padding="9dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="22dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <FrameLayout
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:background="@drawable/deck_bg_iconbox_mint">
+
+                                    <View
+                                        android:layout_width="5dp"
+                                        android:layout_height="5dp"
+                                        android:layout_gravity="center"
+                                        android:background="@drawable/deck_dot_mint" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:id="@+id/tv_perm_accessibility"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="5dp"
+                                    android:background="@drawable/deck_bg_pill_neutral"
+                                    android:paddingLeft="6dp"
+                                    android:paddingTop="2dp"
+                                    android:paddingRight="6dp"
+                                    android:paddingBottom="2dp"
+                                    android:singleLine="true"
+                                    android:text="@string/perm_acc_checking"
+                                    android:textColor="#FFB8C0CC"
+                                    android:textSize="7sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:singleLine="true"
+                                android:text="@string/deck_perm_acc_title"
+                                android:textColor="@color/deck_text"
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:lineSpacingExtra="1dp"
+                                android:maxLines="2"
+                                android:text="@string/deck_perm_acc_desc"
+                                android:textColor="@color/deck_text3"
+                                android:textSize="7.5sp" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <Button
+                                android:id="@+id/btn_grant_accessibility"
+                                style="@style/DeckPermButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="21dp"
+                                android:text="@string/btn_grant_accessibility" />
+                        </LinearLayout>
+
+                        <!-- 通知使用权 -->
+                        <LinearLayout
+                            android:id="@+id/row_notify"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@drawable/deck_bg_card"
+                            android:orientation="vertical"
+                            android:padding="9dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="22dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <FrameLayout
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:background="@drawable/deck_bg_iconbox_mint">
+
+                                    <View
+                                        android:layout_width="5dp"
+                                        android:layout_height="5dp"
+                                        android:layout_gravity="center"
+                                        android:background="@drawable/deck_dot_mint" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:id="@+id/tv_perm_notify"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="5dp"
+                                    android:background="@drawable/deck_bg_pill_neutral"
+                                    android:paddingLeft="6dp"
+                                    android:paddingTop="2dp"
+                                    android:paddingRight="6dp"
+                                    android:paddingBottom="2dp"
+                                    android:singleLine="true"
+                                    android:text="@string/perm_notify_checking"
+                                    android:textColor="#FFB8C0CC"
+                                    android:textSize="7sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:singleLine="true"
+                                android:text="@string/deck_perm_notify_title"
+                                android:textColor="@color/deck_text"
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:lineSpacingExtra="1dp"
+                                android:maxLines="2"
+                                android:text="@string/deck_perm_notify_desc"
+                                android:textColor="@color/deck_text3"
+                                android:textSize="7.5sp" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <Button
+                                android:id="@+id/btn_grant_notify"
+                                style="@style/DeckPermButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="21dp"
+                                android:text="@string/btn_grant_notify" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- 自动启动 + 画面信息读取路径 -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="276dp"
+                        android:layout_marginTop="9dp"
+                        android:orientation="horizontal">
+
+                        <!-- 自动启动 -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginRight="9dp"
+                            android:layout_weight="43"
+                            android:background="@drawable/deck_bg_card"
+                            android:orientation="vertical"
+                            android:padding="10dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="20dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <FrameLayout
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:background="@drawable/deck_bg_iconbox">
+
+                                    <View
+                                        android:layout_width="5dp"
+                                        android:layout_height="5dp"
+                                        android:layout_gravity="center"
+                                        android:background="@drawable/deck_dot_accent" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="6dp"
+                                    android:singleLine="true"
+                                    android:text="@string/section_keepalive"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:singleLine="true"
+                                android:text="@string/deck_autostart_desc"
+                                android:textColor="@color/deck_text3"
+                                android:textSize="7.5sp" />
+
+                            <LinearLayout
+                                android:id="@+id/btn_autostart"
+                                android:layout_width="match_parent"
+                                android:layout_height="30dp"
+                                android:layout_marginTop="8dp"
+                                android:background="@drawable/deck_sel_row"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingLeft="8dp"
+                                android:paddingRight="5dp">
+
+                                <TextView
+                                    style="@style/DeckRowLabel"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:singleLine="true"
+                                    android:text="@string/row_autostart_label" />
+
+                                <TextView
+                                    android:id="@+id/tv_autostart_state"
+                                    style="@style/DeckRowState"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/status_off" />
+
+                                <Switch
+                                    android:id="@+id/switch_autostart"
+                                    style="@style/DeckSwitch" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/box_boot_chain"
+                                android:layout_width="match_parent"
+                                android:layout_height="0dp"
+                                android:layout_marginTop="8dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/deck_bg_inset"
+                                android:orientation="vertical"
+                                android:padding="8dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:letterSpacing="0.12"
+                                    android:singleLine="true"
+                                    android:tag="mono"
+                                    android:text="@string/deck_chain_tag"
+                                    android:textColor="#FF6E7681"
+                                    android:textSize="6sp" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="0dp"
+                                    android:layout_weight="1"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:gravity="center"
+                                        android:orientation="vertical">
+
+                                        <FrameLayout
+                                            android:layout_width="21dp"
+                                            android:layout_height="21dp"
+                                            android:background="@drawable/deck_bg_iconbox">
+
+                                            <View
+                                                android:layout_width="5dp"
+                                                android:layout_height="5dp"
+                                                android:layout_gravity="center"
+                                                android:background="@drawable/deck_dot_accent" />
+                                        </FrameLayout>
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="4dp"
+                                            android:singleLine="true"
+                                            android:text="@string/deck_chain_boot"
+                                            android:textColor="#FFD5DBE3"
+                                            android:textSize="7.5sp" />
+                                    </LinearLayout>
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="→"
+                                        android:textColor="#FF6E7681"
+                                        android:textSize="10sp" />
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:gravity="center"
+                                        android:orientation="vertical">
+
+                                        <FrameLayout
+                                            android:layout_width="21dp"
+                                            android:layout_height="21dp"
+                                            android:background="@drawable/deck_bg_iconbox">
+
+                                            <View
+                                                android:layout_width="5dp"
+                                                android:layout_height="5dp"
+                                                android:layout_gravity="center"
+                                                android:background="@drawable/deck_dot_accent" />
+                                        </FrameLayout>
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="4dp"
+                                            android:singleLine="true"
+                                            android:text="@string/deck_chain_start"
+                                            android:textColor="#FFD5DBE3"
+                                            android:textSize="7.5sp" />
+                                    </LinearLayout>
+
+                                    <TextView
+                                        android:id="@+id/arrow_guard"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="→"
+                                        android:textColor="#FF6E7681"
+                                        android:textSize="10sp" />
+
+                                    <LinearLayout
+                                        android:id="@+id/step_guard"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:gravity="center"
+                                        android:orientation="vertical">
+
+                                        <FrameLayout
+                                            android:layout_width="21dp"
+                                            android:layout_height="21dp"
+                                            android:background="@drawable/deck_bg_iconbox_mint">
+
+                                            <View
+                                                android:layout_width="5dp"
+                                                android:layout_height="5dp"
+                                                android:layout_gravity="center"
+                                                android:background="@drawable/deck_dot_mint" />
+                                        </FrameLayout>
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="4dp"
+                                            android:singleLine="true"
+                                            android:text="@string/deck_chain_guard"
+                                            android:textColor="@color/deck_mint"
+                                            android:textSize="7.5sp" />
+                                    </LinearLayout>
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tv_keepalive_note"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:lineSpacingExtra="1.5dp"
+                                android:text="@string/deck_keepalive_note"
+                                android:textColor="@color/deck_text3"
+                                android:textSize="7sp" />
+                        </LinearLayout>
+
+                        <!-- 画面信息读取路径 -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="57"
+                            android:background="@drawable/deck_bg_card"
+                            android:orientation="vertical"
+                            android:padding="10dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="20dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <FrameLayout
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:background="@drawable/deck_bg_iconbox_mint">
+
+                                    <View
+                                        android:layout_width="5dp"
+                                        android:layout_height="5dp"
+                                        android:layout_gravity="center"
+                                        android:background="@drawable/deck_dot_mint" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="6dp"
+                                    android:layout_weight="1"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_system_title"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:letterSpacing="0.08"
+                                    android:singleLine="true"
+                                    android:tag="mono"
+                                    android:text="@string/deck_system_tag"
+                                    android:textColor="#FF6E7681"
+                                    android:textSize="6sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tv_system_status"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:background="@drawable/deck_bg_inset"
+                                android:lineSpacingExtra="1.5dp"
+                                android:padding="8dp"
+                                android:text="@string/system_status_checking"
+                                android:textColor="@color/deck_text2"
+                                android:textSize="8sp" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="23dp"
+                                android:layout_marginTop="7dp"
+                                android:orientation="horizontal">
+
+                                <Button
+                                    android:id="@+id/btn_shizuku_auth"
+                                    style="@style/DeckButtonAccent"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginRight="6dp"
+                                    android:layout_weight="1"
+                                    android:text="@string/btn_shizuku_auth" />
+
+                                <Button
+                                    android:id="@+id/btn_system_diag"
+                                    style="@style/DeckButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:text="@string/btn_system_diag" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:lineSpacingExtra="1.5dp"
+                                android:text="@string/deck_system_note"
+                                android:textColor="@color/deck_text3"
+                                android:textSize="7.5sp" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ==================== 页面：布局 ==================== -->
+            <LinearLayout
+                android:id="@+id/page_layout"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+
+                    <!-- 左：位置微调 + 米字键盘 -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="57"
+                        android:background="@drawable/deck_bg_card"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="28dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:background="@drawable/deck_bg_iconbox">
+
+                                <View
+                                    android:layout_width="5dp"
+                                    android:layout_height="5dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/deck_dot_accent" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="6dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_position_title"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_position_sub"
+                                    android:textColor="@color/deck_text3"
+                                    android:textSize="7.2sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tv_pos_badge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/deck_bg_pill_neutral"
+                                android:paddingLeft="7dp"
+                                android:paddingTop="2dp"
+                                android:paddingRight="7dp"
+                                android:paddingBottom="2dp"
+                                android:singleLine="true"
+                                android:text="@string/corner_br"
+                                android:textColor="#FFFFB08F"
+                                android:textSize="7sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_marginTop="7dp"
+                            android:layout_weight="1"
+                            android:orientation="horizontal">
+
+                            <!-- 位置舞台 -->
+                            <FrameLayout
+                                android:id="@+id/stage_preview"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:background="@drawable/deck_bg_stage">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="top|left"
+                                    android:layout_marginLeft="7dp"
+                                    android:layout_marginTop="6dp"
+                                    android:singleLine="true"
+                                    android:text="@string/corner_tl"
+                                    android:textColor="#FF8D96A3"
+                                    android:textSize="6.5sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="top|right"
+                                    android:layout_marginTop="6dp"
+                                    android:layout_marginRight="7dp"
+                                    android:singleLine="true"
+                                    android:text="@string/corner_tr"
+                                    android:textColor="#FF8D96A3"
+                                    android:textSize="6.5sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="bottom|left"
+                                    android:layout_marginLeft="7dp"
+                                    android:layout_marginBottom="6dp"
+                                    android:singleLine="true"
+                                    android:text="@string/corner_bl"
+                                    android:textColor="#FF8D96A3"
+                                    android:textSize="6.5sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="bottom|right"
+                                    android:layout_marginRight="7dp"
+                                    android:layout_marginBottom="6dp"
+                                    android:singleLine="true"
+                                    android:text="@string/corner_br"
+                                    android:textColor="#FF8D96A3"
+                                    android:textSize="6.5sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="top|center_horizontal"
+                                    android:layout_marginTop="6dp"
+                                    android:fontFamily="monospace"
+                                    android:singleLine="true"
+                                    android:tag="mono"
+                                    android:text="@string/deck_stage_label"
+                                    android:textColor="#FF58606B"
+                                    android:textSize="5.8sp" />
+
+                                <FrameLayout
+                                    android:layout_width="21dp"
+                                    android:layout_height="21dp"
+                                    android:layout_gravity="center">
+
+                                    <View
+                                        android:layout_width="1dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_gravity="center_horizontal"
+                                        android:background="@drawable/deck_corner_cross" />
+
+                                    <View
+                                        android:layout_width="match_parent"
+                                        android:layout_height="1dp"
+                                        android:layout_gravity="center_vertical"
+                                        android:background="@drawable/deck_corner_cross" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:id="@+id/preview_overlay_target"
+                                    android:layout_width="62dp"
+                                    android:layout_height="18dp"
+                                    android:background="@drawable/deck_bg_stage_target_orange"
+                                    android:gravity="center"
+                                    android:singleLine="true"
+                                    android:text="@string/row_overlay_label"
+                                    android:textColor="#FFFFC9B0"
+                                    android:textSize="6.5sp"
+                                    android:textStyle="bold" />
+                            </FrameLayout>
+
+                            <!-- 米字键盘 -->
+                            <LinearLayout
+                                android:id="@+id/position_keypad"
+                                android:layout_width="142dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginLeft="8dp"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="4dp"
+                                    android:fontFamily="monospace"
+                                    android:letterSpacing="0.06"
+                                    android:singleLine="true"
+                                    android:tag="mono"
+                                    android:text="@string/deck_keypad_tag"
+                                    android:textColor="#FF6E7681"
+                                    android:textSize="6.5sp" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="40dp"
+                                    android:orientation="horizontal">
+
+                                    <Button
+                                        android:id="@+id/btn_nw"
+                                        style="@style/DeckKeyButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_marginRight="5dp"
+                                        android:layout_weight="1"
+                                        android:text="@string/nudge_nw" />
+
+                                    <Button
+                                        android:id="@+id/btn_up"
+                                        style="@style/DeckKeyButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_marginRight="5dp"
+                                        android:layout_weight="1"
+                                        android:text="@string/nudge_up" />
+
+                                    <Button
+                                        android:id="@+id/btn_ne"
+                                        style="@style/DeckKeyButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_weight="1"
+                                        android:text="@string/nudge_ne" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="40dp"
+                                    android:layout_marginTop="5dp"
+                                    android:orientation="horizontal">
+
+                                    <Button
+                                        android:id="@+id/btn_left"
+                                        style="@style/DeckKeyButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_marginRight="5dp"
+                                        android:layout_weight="1"
+                                        android:text="@string/nudge_left" />
+
+                                    <Button
+                                        android:id="@+id/btn_center"
+                                        style="@style/DeckKeyButtonAccent"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_marginRight="5dp"
+                                        android:layout_weight="1"
+                                        android:text="@string/btn_center" />
+
+                                    <Button
+                                        android:id="@+id/btn_right"
+                                        style="@style/DeckKeyButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_weight="1"
+                                        android:text="@string/nudge_right" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="40dp"
+                                    android:layout_marginTop="5dp"
+                                    android:orientation="horizontal">
+
+                                    <Button
+                                        android:id="@+id/btn_sw"
+                                        style="@style/DeckKeyButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_marginRight="5dp"
+                                        android:layout_weight="1"
+                                        android:text="@string/nudge_sw" />
+
+                                    <Button
+                                        android:id="@+id/btn_down"
+                                        style="@style/DeckKeyButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_marginRight="5dp"
+                                        android:layout_weight="1"
+                                        android:text="@string/nudge_down" />
+
+                                    <Button
+                                        android:id="@+id/btn_se"
+                                        style="@style/DeckKeyButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_weight="1"
+                                        android:text="@string/nudge_se" />
+                                </LinearLayout>
+
+                                <Button
+                                    android:id="@+id/btn_keypad_target"
+                                    style="@style/DeckButton"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="25dp"
+                                    android:layout_marginTop="8dp"
+                                    android:text="@string/btn_keypad_target_default" />
+
+                                <Button
+                                    android:id="@+id/btn_step"
+                                    style="@style/DeckButton"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="25dp"
+                                    android:layout_marginTop="4dp"
+                                    android:text="@string/step_default" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="7dp"
+                                    android:lineSpacingExtra="1.5dp"
+                                    android:text="@string/deck_keypad_hint"
+                                    android:textColor="#FF6E7681"
+                                    android:textSize="7sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_pos_summary"
+                            android:layout_width="match_parent"
+                            android:layout_height="21dp"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/deck_bg_inset"
+                            android:ellipsize="end"
+                            android:gravity="center_vertical"
+                            android:paddingLeft="8dp"
+                            android:paddingRight="8dp"
+                            android:singleLine="true"
+                            android:textColor="#FFC6CDD6"
+                            android:textSize="8sp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:singleLine="true"
+                            android:text="@string/deck_position_footer"
+                            android:textColor="#FF6E7681"
+                            android:textSize="7.2sp" />
+                    </LinearLayout>
+
+                    <!-- 右：锁定 / 排版与工具 / 智能排版示意 -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginLeft="9dp"
+                        android:layout_weight="43"
+                        android:orientation="vertical">
+
+                        <!-- 位置锁定 -->
+                        <LinearLayout
+                            android:id="@+id/btn_lock"
+                            android:layout_width="match_parent"
+                            android:layout_height="62dp"
+                            android:background="@drawable/deck_sel_card"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingLeft="10dp"
+                            android:paddingRight="6dp">
+
+                            <FrameLayout
+                                android:layout_width="21dp"
+                                android:layout_height="21dp"
+                                android:background="@drawable/deck_bg_iconbox">
+
+                                <View
+                                    android:layout_width="5dp"
+                                    android:layout_height="5dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/deck_dot_accent" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="7dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/row_lock_label"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:ellipsize="end"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_lock_sub"
+                                    android:textColor="@color/deck_text3"
+                                    android:textSize="7sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tv_lock_state"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginRight="4dp"
+                                android:duplicateParentState="true"
+                                android:singleLine="true"
+                                android:text="@string/status_unlocked"
+                                android:textColor="@color/deck_lock_state_text"
+                                android:textSize="8sp" />
+
+                            <Switch
+                                android:id="@+id/switch_lock"
+                                style="@style/DeckSwitch" />
+                        </LinearLayout>
+
+                        <!-- 排版与工具 -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="184dp"
+                            android:layout_marginTop="9dp"
+                            android:background="@drawable/deck_bg_card"
+                            android:orientation="vertical"
+                            android:padding="10dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="20dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <FrameLayout
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:background="@drawable/deck_bg_iconbox">
+
+                                    <View
+                                        android:layout_width="5dp"
+                                        android:layout_height="5dp"
+                                        android:layout_gravity="center"
+                                        android:background="@drawable/deck_dot_accent" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="6dp"
+                                    android:layout_weight="1"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_tools_title"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:letterSpacing="0.06"
+                                    android:singleLine="true"
+                                    android:tag="mono"
+                                    android:text="@string/deck_tools_tag"
+                                    android:textColor="#FF5E6773"
+                                    android:textSize="6sp" />
+                            </LinearLayout>
+
+                            <Button
+                                android:id="@+id/btn_specs_layout"
+                                style="@style/DeckButtonAccent"
+                                android:layout_width="match_parent"
+                                android:layout_height="34dp"
+                                android:layout_marginTop="7dp"
+                                android:text="@string/btn_specs_layout" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:lineSpacingExtra="1.5dp"
+                                android:text="@string/smart_layout_hint"
+                                android:textColor="@color/deck_text3"
+                                android:textSize="7sp" />
+
+                            <Button
+                                android:id="@+id/btn_usage"
+                                style="@style/DeckButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="30dp"
+                                android:layout_marginTop="7dp"
+                                android:text="@string/btn_usage" />
+                        </LinearLayout>
+
+                        <!-- 智能排版示意 -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_marginTop="9dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/deck_bg_card"
+                            android:orientation="vertical"
+                            android:padding="9dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <FrameLayout
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
+                                    android:background="@drawable/deck_bg_iconbox_mint">
+
+                                    <View
+                                        android:layout_width="5dp"
+                                        android:layout_height="5dp"
+                                        android:layout_gravity="center"
+                                        android:background="@drawable/deck_dot_mint" />
+                                </FrameLayout>
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="6dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:singleLine="true"
+                                        android:text="@string/deck_smart_preview_title"
+                                        android:textColor="@color/deck_text"
+                                        android:textSize="10.5sp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="1dp"
+                                        android:singleLine="true"
+                                        android:text="@string/deck_smart_preview_sub"
+                                        android:textColor="@color/deck_text3"
+                                        android:textSize="7sp" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <FrameLayout
+                                android:id="@+id/preview_smart_canvas"
+                                android:layout_width="match_parent"
+                                android:layout_height="0dp"
+                                android:layout_marginTop="6dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/deck_bg_stage">
+
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="bottom|right"
+                                    android:layout_margin="8dp"
+                                    android:gravity="right"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="88dp"
+                                        android:layout_height="20dp"
+                                        android:background="@drawable/deck_bg_stage_target_orange"
+                                        android:gravity="center"
+                                        android:singleLine="true"
+                                        android:text="@string/row_overlay_label"
+                                        android:textColor="#FFFFC9B0"
+                                        android:textSize="6.5sp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:layout_width="88dp"
+                                        android:layout_height="18dp"
+                                        android:layout_marginTop="3dp"
+                                        android:background="@drawable/deck_bg_stage_target_mint"
+                                        android:gravity="center"
+                                        android:singleLine="true"
+                                        android:text="@string/section_specs"
+                                        android:textColor="#FFC9FFF0"
+                                        android:textSize="6.5sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_smart_preview_footer"
+                                    android:textColor="#FF6E7681"
+                                    android:textSize="7sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/deck_bg_pill_neutral"
+                                    android:paddingLeft="6dp"
+                                    android:paddingTop="2dp"
+                                    android:paddingRight="6dp"
+                                    android:paddingBottom="2dp"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_smart_preview_badge"
+                                    android:textColor="@color/deck_mint"
+                                    android:textSize="6.5sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ==================== 页面：样式与画面 ==================== -->
+            <LinearLayout
+                android:id="@+id/page_style"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+
+                    <!-- 左：流量悬浮窗 -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="53"
+                        android:background="@drawable/deck_bg_card"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="24dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="21dp"
+                                android:layout_height="21dp"
+                                android:background="@drawable/deck_bg_iconbox">
+
+                                <View
+                                    android:layout_width="5dp"
+                                    android:layout_height="5dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/deck_dot_accent" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="7dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/row_overlay_label"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_flow_sub"
+                                    android:textColor="@color/deck_text3"
+                                    android:textSize="7.2sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:letterSpacing="0.06"
+                                android:singleLine="true"
+                                android:tag="mono"
+                                android:text="TRAFFIC"
+                                android:textColor="#FF5E6773"
+                                android:textSize="6sp" />
+                        </LinearLayout>
+
+                        <FrameLayout
+                            android:id="@+id/preview_flow_canvas"
+                            android:layout_width="match_parent"
+                            android:layout_height="240dp"
+                            android:layout_marginTop="7dp"
+                            android:background="@drawable/deck_bg_stage">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|left"
+                                android:layout_margin="9dp"
+                                android:fontFamily="monospace"
+                                android:letterSpacing="0.06"
+                                android:singleLine="true"
+                                android:tag="mono"
+                                android:text="@string/deck_flow_sample_tag"
+                                android:textColor="#FF6E7681"
+                                android:textSize="6sp" />
+
+                            <LinearLayout
+                                android:id="@+id/preview_flow_box"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="bottom|right"
+                                android:layout_margin="10dp"
+                                android:background="@drawable/deck_bg_stage_box"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingLeft="9dp"
+                                android:paddingTop="6dp"
+                                android:paddingRight="9dp"
+                                android:paddingBottom="6dp">
+
+                                <TextView
+                                    android:id="@+id/tv_flow_up"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="↑ 2.3MB/s"
+                                    android:textColor="@color/deck_amber"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tv_flow_down"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="9dp"
+                                    android:singleLine="true"
+                                    android:text="↓ 8.7KB/s"
+                                    android:textColor="@color/deck_sky"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="34dp"
+                            android:layout_marginTop="7dp"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:id="@+id/btn_bg"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:background="@drawable/deck_sel_row"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingLeft="8dp"
+                                android:paddingRight="4dp">
+
+                                <TextView
+                                    style="@style/DeckRowLabel"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:singleLine="true"
+                                    android:text="@string/row_bg_label" />
+
+                                <TextView
+                                    android:id="@+id/tv_bg_state"
+                                    style="@style/DeckRowState"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/bg_state_translucent" />
+
+                                <Switch
+                                    android:id="@+id/switch_bg"
+                                    style="@style/DeckSwitch" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="126dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginLeft="7dp"
+                                android:background="@drawable/deck_bg_row_plain"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingLeft="6dp"
+                                android:paddingRight="4dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/label_font_size"
+                                    android:textColor="#FFA6ADB6"
+                                    android:textSize="8.5sp" />
+
+                                <Button
+                                    android:id="@+id/btn_size_minus"
+                                    style="@style/DeckMiniButton"
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:layout_marginLeft="3dp"
+                                    android:text="-" />
+
+                                <TextView
+                                    android:id="@+id/tv_size_value"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:singleLine="true"
+                                    android:text="20 sp"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="9sp"
+                                    android:textStyle="bold" />
+
+                                <Button
+                                    android:id="@+id/btn_size_plus"
+                                    style="@style/DeckMiniButton"
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:text="+" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="58dp"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/deck_bg_row_plain"
+                            android:gravity="center_vertical"
+                            android:orientation="vertical"
+                            android:paddingLeft="8dp"
+                            android:paddingRight="6dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="22dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="32dp"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/label_down"
+                                    android:textColor="#FFA6ADB6"
+                                    android:textSize="8.5sp" />
+
+                                <LinearLayout
+                                    android:id="@+id/palette_down"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="22dp"
+                                android:layout_marginTop="4dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="32dp"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/label_up"
+                                    android:textColor="#FFA6ADB6"
+                                    android:textSize="8.5sp" />
+
+                                <LinearLayout
+                                    android:id="@+id/palette_up"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:singleLine="true"
+                            android:text="@string/style_hint"
+                            android:textColor="#FF6E7681"
+                            android:textSize="7sp" />
+                    </LinearLayout>
+
+                    <!-- 右：画面信息悬浮窗 -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginLeft="9dp"
+                        android:layout_weight="47"
+                        android:background="@drawable/deck_bg_card"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="24dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="21dp"
+                                android:layout_height="21dp"
+                                android:background="@drawable/deck_bg_iconbox_mint">
+
+                                <View
+                                    android:layout_width="5dp"
+                                    android:layout_height="5dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/deck_dot_mint" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="7dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/row_specs_label"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:ellipsize="end"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_specs_preview_sub"
+                                    android:textColor="@color/deck_text3"
+                                    android:textSize="7.2sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:letterSpacing="0.06"
+                                android:singleLine="true"
+                                android:tag="mono"
+                                android:text="INFO"
+                                android:textColor="#FF5E6773"
+                                android:textSize="6sp" />
+                        </LinearLayout>
+
+                        <FrameLayout
+                            android:id="@+id/preview_specs_canvas"
+                            android:layout_width="match_parent"
+                            android:layout_height="170dp"
+                            android:layout_marginTop="7dp"
+                            android:background="@drawable/deck_bg_stage">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|left"
+                                android:layout_margin="9dp"
+                                android:fontFamily="monospace"
+                                android:letterSpacing="0.06"
+                                android:singleLine="true"
+                                android:tag="mono"
+                                android:text="@string/deck_specs_sample_tag"
+                                android:textColor="#FF6E7681"
+                                android:textSize="6sp" />
+
+                            <LinearLayout
+                                android:id="@+id/preview_specs_box"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="bottom|right"
+                                android:layout_margin="9dp"
+                                android:background="@drawable/deck_bg_stage_box"
+                                android:orientation="vertical"
+                                android:padding="7dp">
+
+                                <TextView
+                                    android:id="@+id/tv_specs_preview_1"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="right"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_specs_sample_1"
+                                    android:textColor="@color/deck_sky"
+                                    android:textSize="8sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tv_specs_preview_2"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:gravity="right"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_specs_sample_2"
+                                    android:textColor="@color/deck_sky"
+                                    android:textSize="8sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tv_specs_preview_3"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:gravity="right"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_specs_sample_3"
+                                    android:textColor="@color/deck_sky"
+                                    android:textSize="8sp" />
+                            </LinearLayout>
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="34dp"
+                            android:layout_marginTop="6dp"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:id="@+id/btn_spec_values_only"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:background="@drawable/deck_sel_row"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingLeft="8dp"
+                                android:paddingRight="2dp">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:ellipsize="end"
+                                        android:singleLine="true"
+                                        android:text="@string/row_values_label"
+                                        android:textColor="#FFE3E8EE"
+                                        android:textSize="8.5sp" />
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="1dp"
+                                        android:ellipsize="end"
+                                        android:singleLine="true"
+                                        android:text="@string/deck_values_sub"
+                                        android:textColor="#FF6E7681"
+                                        android:textSize="6.5sp" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tv_values_state"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="2dp"
+                                    android:layout_marginRight="2dp"
+                                    android:singleLine="true"
+                                    android:text="@string/status_off"
+                                    android:textColor="@color/deck_text3"
+                                    android:textSize="7sp" />
+
+                                <Switch
+                                    android:id="@+id/switch_values_only"
+                                    style="@style/DeckSwitch" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/btn_spec_hide_empty"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginLeft="7dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/deck_sel_row"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingLeft="8dp"
+                                android:paddingRight="2dp">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:ellipsize="end"
+                                        android:singleLine="true"
+                                        android:text="@string/row_hide_empty_label"
+                                        android:textColor="#FFE3E8EE"
+                                        android:textSize="8.5sp" />
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="1dp"
+                                        android:ellipsize="end"
+                                        android:singleLine="true"
+                                        android:text="@string/deck_hide_empty_sub"
+                                        android:textColor="#FF6E7681"
+                                        android:textSize="6.5sp" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tv_hide_empty_state"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="2dp"
+                                    android:layout_marginRight="2dp"
+                                    android:singleLine="true"
+                                    android:text="@string/status_on"
+                                    android:textColor="@color/deck_text3"
+                                    android:textSize="7sp" />
+
+                                <Switch
+                                    android:id="@+id/switch_hide_empty"
+                                    style="@style/DeckSwitch" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/deck_bg_row_plain"
+                            android:gravity="center_vertical"
+                            android:orientation="vertical"
+                            android:paddingLeft="8dp"
+                            android:paddingRight="6dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="22dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="32dp"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/label_font_size"
+                                    android:textColor="#FFA6ADB6"
+                                    android:textSize="8.5sp" />
+
+                                <Button
+                                    android:id="@+id/btn_specs_size_minus"
+                                    style="@style/DeckMiniButton"
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:layout_marginLeft="3dp"
+                                    android:text="-" />
+
+                                <TextView
+                                    android:id="@+id/tv_specs_size_value"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:singleLine="true"
+                                    android:text="12 sp"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="9sp"
+                                    android:textStyle="bold" />
+
+                                <Button
+                                    android:id="@+id/btn_specs_size_plus"
+                                    style="@style/DeckMiniButton"
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:text="+" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="22dp"
+                                android:layout_marginTop="2dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="52dp"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_color_title"
+                                    android:textColor="#FFA6ADB6"
+                                    android:textSize="8.5sp" />
+
+                                <LinearLayout
+                                    android:id="@+id/palette_specs"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:singleLine="true"
+                                android:text="@string/specs_fields_label"
+                                android:textColor="#FFA6ADB6"
+                                android:textSize="8sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:letterSpacing="0.06"
+                                android:singleLine="true"
+                                android:tag="mono"
+                                android:text="@string/deck_specs_items_tag"
+                                android:textColor="#FF5E6773"
+                                android:textSize="6sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="22dp"
+                            android:layout_marginTop="4dp"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/btn_spec_source"
+                                style="@style/DeckFieldChip"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginRight="4dp"
+                                android:layout_weight="1"
+                                android:text="@string/spec_lbl_source" />
+
+                            <Button
+                                android:id="@+id/btn_spec_mode"
+                                style="@style/DeckFieldChip"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginRight="4dp"
+                                android:layout_weight="1"
+                                android:text="@string/spec_lbl_mode" />
+
+                            <Button
+                                android:id="@+id/btn_spec_res"
+                                style="@style/DeckFieldChip"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginRight="4dp"
+                                android:layout_weight="1"
+                                android:text="@string/spec_lbl_res" />
+
+                            <Button
+                                android:id="@+id/btn_spec_fps"
+                                style="@style/DeckFieldChip"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginRight="4dp"
+                                android:layout_weight="1"
+                                android:text="@string/spec_lbl_fps" />
+
+                            <Button
+                                android:id="@+id/btn_spec_total"
+                                style="@style/DeckFieldChip"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:text="@string/spec_lbl_total" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="22dp"
+                            android:layout_marginTop="4dp"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/btn_spec_video"
+                                style="@style/DeckFieldChip"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginRight="4dp"
+                                android:layout_weight="1"
+                                android:text="@string/spec_lbl_video" />
+
+                            <Button
+                                android:id="@+id/btn_spec_audio"
+                                style="@style/DeckFieldChip"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginRight="4dp"
+                                android:layout_weight="1"
+                                android:text="@string/spec_lbl_audio" />
+
+                            <Button
+                                android:id="@+id/btn_spec_decoder"
+                                style="@style/DeckFieldChip"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginRight="4dp"
+                                android:layout_weight="1"
+                                android:text="@string/spec_lbl_decoder" />
+
+                            <Button
+                                android:id="@+id/btn_spec_depth"
+                                style="@style/DeckFieldChip"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginRight="4dp"
+                                android:layout_weight="1"
+                                android:text="@string/spec_lbl_depth" />
+
+                            <Button
+                                android:id="@+id/btn_spec_pixfmt"
+                                style="@style/DeckFieldChip"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:text="@string/spec_lbl_pixfmt" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:lineSpacingExtra="1dp"
+                            android:text="@string/deck_specs_hint"
+                            android:textColor="#FF6E7681"
+                            android:textSize="7sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ==================== 页面：更新与关于 ==================== -->
+            <LinearLayout
+                android:id="@+id/page_about"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+
+                    <!-- 左：版本更新 -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="51"
+                        android:background="@drawable/deck_bg_card"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="28dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:background="@drawable/deck_bg_iconbox">
+
+                                <View
+                                    android:layout_width="5dp"
+                                    android:layout_height="5dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/deck_dot_accent" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="6dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/update_title"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_about_sub"
+                                    android:textColor="@color/deck_text3"
+                                    android:textSize="7.2sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/deck_bg_pill_neutral"
+                                android:fontFamily="monospace"
+                                android:paddingLeft="6dp"
+                                android:paddingTop="2dp"
+                                android:paddingRight="6dp"
+                                android:paddingBottom="2dp"
+                                android:singleLine="true"
+                                android:tag="mono"
+                                android:text="@string/deck_about_tag"
+                                android:textColor="#FFFFB08F"
+                                android:textSize="6.2sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="54dp"
+                            android:layout_marginTop="5dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tv_about_version"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="v1.38"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="25sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tv_about_meta"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:fontFamily="monospace"
+                                    android:singleLine="true"
+                                    android:tag="mono"
+                                    android:textColor="#FF6E7681"
+                                    android:textSize="6.5sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:lineSpacingExtra="2dp"
+                            android:text="@string/section_update_desc"
+                            android:textColor="@color/deck_text3"
+                            android:textSize="8sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="30dp"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/btn_update"
+                                style="@style/DeckButtonPrimary"
+                                android:layout_width="122dp"
+                                android:layout_height="match_parent"
+                                android:text="@string/btn_update" />
+
+                            <Button
+                                android:id="@+id/btn_github"
+                                style="@style/DeckButton"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginLeft="7dp"
+                                android:layout_weight="1"
+                                android:text="@string/deck_btn_github" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_marginTop="9dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/deck_bg_inset"
+                            android:orientation="vertical"
+                            android:padding="9dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="monospace"
+                                    android:letterSpacing="0.1"
+                                    android:singleLine="true"
+                                    android:tag="mono"
+                                    android:text="@string/deck_changes_title"
+                                    android:textColor="#FF6E7681"
+                                    android:textSize="6.2sp" />
+
+                                <TextView
+                                    android:id="@+id/tv_about_changes_ver"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:singleLine="true"
+                                    android:tag="mono"
+                                    android:text="v1.38"
+                                    android:textColor="@color/deck_accent"
+                                    android:textSize="6.5sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:lineSpacingExtra="3dp"
+                                android:text="@string/deck_changes_body"
+                                android:textColor="@color/deck_text2"
+                                android:textSize="7.5sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="34dp"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:background="@drawable/deck_bg_about_tile"
+                                android:orientation="vertical"
+                                android:paddingLeft="7dp"
+                                android:paddingTop="5dp"
+                                android:paddingRight="5dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:singleLine="true"
+                                    android:tag="mono"
+                                    android:text="@string/deck_about_tile_current"
+                                    android:textColor="#FF6E7681"
+                                    android:textSize="5.5sp" />
+
+                                <TextView
+                                    android:id="@+id/tv_version"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:ellipsize="end"
+                                    android:singleLine="true"
+                                    android:textColor="#FFE3E8EE"
+                                    android:textSize="8sp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginLeft="6dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/deck_bg_about_tile"
+                                android:orientation="vertical"
+                                android:paddingLeft="7dp"
+                                android:paddingTop="5dp"
+                                android:paddingRight="5dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:singleLine="true"
+                                    android:tag="mono"
+                                    android:text="@string/deck_about_tile_code"
+                                    android:textColor="#FF6E7681"
+                                    android:textSize="5.5sp" />
+
+                                <TextView
+                                    android:id="@+id/tv_about_version_code"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:ellipsize="end"
+                                    android:singleLine="true"
+                                    android:textColor="#FFE3E8EE"
+                                    android:textSize="8sp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginLeft="6dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/deck_bg_about_tile"
+                                android:orientation="vertical"
+                                android:paddingLeft="7dp"
+                                android:paddingTop="5dp"
+                                android:paddingRight="5dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:singleLine="true"
+                                    android:tag="mono"
+                                    android:text="@string/deck_about_tile_channel"
+                                    android:textColor="#FF6E7681"
+                                    android:textSize="5.5sp" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:singleLine="true"
+                                    android:text="GitHub"
+                                    android:textColor="#FFE3E8EE"
+                                    android:textSize="8sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- 右：使用说明 -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginLeft="9dp"
+                        android:layout_weight="49"
+                        android:background="@drawable/deck_bg_card"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="28dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:background="@drawable/deck_bg_iconbox_mint">
+
+                                <View
+                                    android:layout_width="5dp"
+                                    android:layout_height="5dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/deck_dot_mint" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="6dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/section_help"
+                                    android:textColor="@color/deck_text"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:singleLine="true"
+                                    android:text="@string/deck_help_sub"
+                                    android:textColor="@color/deck_text3"
+                                    android:textSize="7.2sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:letterSpacing="0.08"
+                                android:singleLine="true"
+                                android:tag="mono"
+                                android:text="@string/deck_help_tag"
+                                android:textColor="#FF5E6773"
+                                android:textSize="6sp" />
+                        </LinearLayout>
+
+                        <ScrollView
+                            android:id="@+id/help_scroll"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_marginTop="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/deck_sel_help"
+                            android:focusable="true"
+                            android:scrollbars="none">
+
+                            <TextView
+                                android:id="@+id/tv_hint"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:lineSpacingExtra="3dp"
+                                android:textColor="#FFB8C0CC"
+                                android:textSize="8.5sp" />
+                        </ScrollView>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- 底部键盘提示条 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="19dp"
+            android:layout_marginTop="7dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="@string/deck_hint_bar_left"
+                android:textColor="#FF6E7681"
+                android:textSize="7sp" />
+
+            <TextView
+                android:id="@+id/tv_hint_bar_right"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.06"
+                android:singleLine="true"
+                android:tag="mono"
+                android:text="@string/deck_hint_bar_right"
+                android:textColor="#FF58606B"
+                android:textSize="6sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 统计摘要面板：暗色玻璃 + 左上信号橙微光 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="#CC13171D"
+                android:centerColor="#CC0D1014"
+                android:endColor="#CC0A0C10" />
+            <stroke
+                android:width="1dp"
+                android:color="#FF232A33" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.04"
+                android:centerY="0.0"
+                android:gradientRadius="420dp"
+                android:startColor="#14FF7A45"
+                android:centerColor="#05FF7A45"
+                android:endColor="#00FF7A45" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#12FFFFFF"
+                android:centerColor="#05FFFFFF"
+                android:endColor="#00FFFFFF" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</layer-list>

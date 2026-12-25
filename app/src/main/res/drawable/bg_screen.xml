@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 液态玻璃底景兜底（实际由 LiquidBackgroundDrawable 绘制：暗底 + 极光 + 光带 + 磨砂颗粒） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="#FF03050B"
+                android:centerColor="#FF08101D"
+                android:endColor="#FF040710" />
+        </shape>
+    </item>
+</layer-list>

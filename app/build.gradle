@@ -1,15 +1,15 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace 'com.tvtraffic.overlay'
+    namespace 'com.tv.overlay'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.tvtraffic.overlay"
+        applicationId "com.tv.overlay"
         minSdk 14
         targetSdk 33
-        versionCode 2
-        versionName "1.0-android4"
+        versionCode 1
+        versionName "2.0"
     }
 
     buildTypes {
@@ -35,5 +35,7 @@ android {
 }
 
 dependencies {
-    // 纯 framework 实现，无第三方依赖
+    // 普通悬浮窗仍只用 framework；系统级采集引入 Shizuku 客户端（可选功能，API 24+ 才加载）
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
 }

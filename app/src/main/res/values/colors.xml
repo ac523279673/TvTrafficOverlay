@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="deck_accent">#FFFF7A45</color>
+    <color name="deck_mint">#FF63E0B3</color>
+    <color name="deck_amber">#FFF3B84B</color>
+    <color name="deck_sky">#FF6CC8FF</color>
+    <color name="deck_red">#FFFF6B6B</color>
+    <color name="deck_text">#FFF4F1EA</color>
+    <color name="deck_text2">#FFB8C0CC</color>
+    <color name="deck_text3">#FF8D96A3</color>
+    <color name="deck_text4">#FF5E6773</color>
+    <color name="deck_surface">#FF111317</color>
+    <color name="deck_surface2">#FF0B0D10</color>
+    <color name="deck_line">#FF242932</color>
+</resources>

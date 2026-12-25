@@ -4,9 +4,27 @@
 
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14+ 把 targetSdk 升到 34 时，dataSync 前台服务必须声明这个权限；旧系统会忽略 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 应用内更新：下载新版本 APK 后调起系统安装器（Android 8.0+ 还需用户在系统设置里允许本应用安装未知应用） -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Aerial 式同步保活：账号挂在 settings 授权下，系统设置变化会触发本地同步来叫醒/恢复本应用。
+         API 22 及以下的账号查询/创建需要这两个安装期权限；23+ 查自己的账号不需要 GET_ACCOUNTS -->
+    <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
+    <uses-permission
+        android:name="android.permission.AUTHENTICATE_ACCOUNTS"
+        android:maxSdkVersion="22" />
+    <uses-permission
+        android:name="android.permission.GET_ACCOUNTS"
+        android:maxSdkVersion="22" />
+    <!-- 仅通过 adb pm grant 授予，应用内不会主动申请：拿到后同步保活可以把被系统移除的无障碍服务写回启用列表 -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
     <!-- 不再申请 POST_NOTIFICATIONS：前台服务通知仅系统占位，无需用户授权 -->
     <!-- Android 11+ 包可见性限制：不声明的话 getInstalledApplications / getPackagesForUid
          只能看到部分应用，应用列表会缺项 -->
@@ -19,6 +37,12 @@
     <uses-permission
         android:name="android.permission.READ_PHONE_STATE"
         tools:ignore="ProtectedPermissions" />
+    <!-- Shizuku 客户端权限（系统级采集，可选）；API 23 下不参与，运行时只允许 Android 7.0+ 启用 -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+
+    <!-- Shizuku API 12.2.0 的库 manifest 声明 minSdk 23；本应用普通悬浮窗仍兼容 Android 4.0+，
+         Shizuku 相关入口全部在运行时按 API 24+ 隔离，因此显式覆盖库的 minSdk 检查 -->
+    <uses-sdk tools:overrideLibrary="rikka.shizuku.api,rikka.shizuku.provider,rikka.shizuku.aidl,rikka.shizuku.shared" />
 
     <uses-feature
         android:name="android.software.leanback"
@@ -59,6 +83,21 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- 无障碍悬浮窗宿主：小米电视 / 澎湃OS 在应用退出前台/待机时会强停持有系统窗口的应用
+             （包括无障碍悬浮窗），本应用在设置页/排行页和待机前先摘窗、离开后挂回，避免无障碍被系统移除 -->
+        <service
+            android:name=".OverlayAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
         <receiver
             android:name=".BootReceiver"
             android:enabled="true"
@@ -70,6 +109,79 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- 播放器画面信息上报：显式广播入口（也支持 MediaSession 会话 extras） -->
+        <receiver
+            android:name=".PlayerInfoReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.tv.overlay.action.PLAYER_REPORT" />
+                <action android:name="com.tv.overlay.action.PLAYER_CLEAR" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Aerial 式保活（1）：通知监听服务只作为「系统重新绑定」的唤醒点，不读取通知内容 -->
+        <service
+            android:name=".OverlayNotificationListenerService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Aerial 式保活（2）：同步适配器账号 + 本地同步，系统设置变化后由系统叫醒本应用 -->
+        <service
+            android:name=".OverlaySyncService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.content.SyncAdapter" />
+            </intent-filter>
+            <meta-data
+                android:name="android.content.SyncAdapter"
+                android:resource="@xml/overlay_sync_adapter" />
+        </service>
+
+        <service
+            android:name=".OverlayAccountService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accounts.AccountAuthenticator" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accounts.AccountAuthenticator"
+                android:resource="@xml/overlay_account" />
+        </service>
+
+        <!-- 应用内更新的安装会话状态回调（Android 9+ PackageInstaller） -->
+        <receiver
+            android:name=".UpdateInstallReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.tv.overlay.INSTALL_RESULT" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 应用内更新：把缓存目录里的 APK 以 content:// 交给系统安装器（Android 7.0+） -->
+        <provider
+            android:name=".ApkFileProvider"
+            android:authorities="com.tv.overlay.apkprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- Shizuku provider：接收 Shizuku/Sui 的 binder（仅 Android 7.0+ 的 Shizuku 模式使用） -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="com.tv.overlay.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <meta-data
+            android:name="moe.shizuku.client.V3_SUPPORT"
+            android:value="true" />
     </application>
 
 </manifest>

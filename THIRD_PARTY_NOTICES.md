@@ -18,3 +18,9 @@
 子集化只裁剪字符集，**未改动任何字形轮廓、字重或间距**。如果你认为子集化属于原协议所限制的「改编」，可以在构建前删除这两个文件，改用小米官方分发的完整字体并重命名为相同文件名，功能不受影响。
 
 本项目在 App 设置页底部与 README 中均已注明使用了 MiSans。
+
+## Shizuku API（可选系统级采集）
+
+- 文件 / 依赖：`dev.rikka.shizuku:api:13.1.5`、`dev.rikka.shizuku:provider:13.1.5`（经 Maven Central 引入，打包进 APK；仅 Android 7.0+ 加载）
+- 来源：RikkaApps / Shizuku-API <https://github.com/RikkaApps/Shizuku-API>
+- 授权：Apache License 2.0

@@ -5,22 +5,59 @@
       界面控件都自带背景与配色，父主题主要影响 AlertDialog 这类系统控件的观感。
     -->
     <style name="AppTheme" parent="@android:style/Theme.Holo.NoActionBar">
-        <item name="android:windowBackground">#FF0E1218</item>
+        <item name="android:windowBackground">#FF090A0C</item>
     </style>
 
     <!-- 父样式用最朴素的 Widget.Button：背景、文字色、内边距都由这里指定，
          避免 Material 基类带来 ripple / elevation 之类的东西 -->
     <style name="TvButton" parent="@android:style/Widget.Button">
         <item name="android:background">@drawable/bg_btn</item>
-        <item name="android:textColor">#FFE8F1F8</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">#FFF6FAFF</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:paddingLeft">20dp</item>
-        <item name="android:paddingRight">20dp</item>
-        <item name="android:paddingTop">12dp</item>
-        <item name="android:paddingBottom">12dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">46dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
         <item name="android:layout_marginRight">12dp</item>
         <item name="android:focusable">true</item>
+    </style>
+
+    <!-- 主操作按钮：用作悬浮窗开关，默认青色实底，聚焦时更亮并带白色描边 -->
+    <style name="TvButtonPrimary" parent="TvButton">
+        <item name="android:background">@drawable/bg_btn_primary</item>
+        <item name="android:textColor">#FFF5FBFF</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- 权限行右侧的小按钮 -->
+    <style name="TvButtonSmall" parent="TvButton">
+        <item name="android:textSize">14sp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:layout_marginRight">0dp</item>
+    </style>
+
+    <!-- 一行多列按钮：四角、微调与显示样式行共用 -->
+    <style name="TvButtonCompact" parent="TvButton">
+        <item name="android:textSize">14sp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">6dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+    </style>
+
+    <!-- 卡片标题 -->
+    <style name="CardTitle">
+        <item name="android:textColor">#FFF8FCFF</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <!-- 排序菜单里的选项，直接点选 -->
@@ -31,7 +68,7 @@
         <item name="android:background">@drawable/sel_chip</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
-        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:focusableInTouchMode">false</item>
         <item name="android:paddingLeft">18dp</item>
         <item name="android:paddingRight">18dp</item>
         <item name="android:paddingTop">9dp</item>
@@ -45,5 +82,186 @@
         <item name="android:textSize">14sp</item>
         <item name="android:layout_marginTop">22dp</item>
         <item name="android:layout_marginBottom">10dp</item>
+    </style>
+
+    <!-- v1.27 顶部 Tab -->
+    <style name="TvTab" parent="@android:style/Widget.Button">
+        <item name="android:background">@drawable/sel_tab</item>
+        <item name="android:textColor">@color/sel_tab_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+    </style>
+
+    <!-- 开关行右侧的 Switch：只负责显示状态，焦点和点击由整行处理 -->
+    <style name="TvSwitch">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:thumb">@drawable/thumb_switch</item>
+        <item name="android:track">@drawable/track_switch</item>
+        <item name="android:switchMinWidth">48dp</item>
+        <item name="android:focusable">false</item>
+        <item name="android:clickable">false</item>
+    </style>
+
+    <!-- 画面信息逐项开关的小按钮 -->
+    <style name="TvToggleChip" parent="TvButtonCompact">
+        <item name="android:textSize">13sp</item>
+        <item name="android:minHeight">38dp</item>
+        <item name="android:paddingLeft">4dp</item>
+        <item name="android:paddingRight">4dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+    </style>
+
+    <style name="SwitchRowLabel">
+        <item name="android:textColor">#FFF2F8FF</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="SwitchRowState">
+        <item name="android:textColor">#FFA4B8CC</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:layout_marginLeft">8dp</item>
+        <item name="android:layout_marginRight">8dp</item>
+    </style>
+
+    <!-- ================= 信号舱 / 播控台 设置页控件（v1.38） ================= -->
+    <style name="DeckButton" parent="@android:style/Widget.Button">
+        <item name="android:background">@drawable/deck_sel_button</item>
+        <item name="android:textColor">@color/deck_btn_text</item>
+        <item name="android:textSize">9.5sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="DeckButtonPrimary" parent="DeckButton">
+        <item name="android:background">@drawable/deck_sel_button_primary</item>
+        <item name="android:textColor">#FF1B0D06</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="DeckButtonAccent" parent="DeckButton">
+        <item name="android:background">@drawable/deck_sel_button_accent</item>
+        <item name="android:textColor">@color/deck_btn_accent_text</item>
+        <item name="android:textSize">9.5sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="DeckPermButton" parent="DeckButton">
+        <item name="android:textSize">8.5sp</item>
+    </style>
+
+    <style name="DeckMiniButton" parent="DeckButton">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+    </style>
+
+    <style name="DeckKeyButton" parent="DeckButton">
+        <item name="android:textSize">14sp</item>
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+    </style>
+
+    <style name="DeckKeyButtonAccent" parent="DeckKeyButton">
+        <item name="android:background">@drawable/deck_sel_button_accent</item>
+        <item name="android:textColor">@color/deck_btn_accent_text</item>
+    </style>
+
+    <style name="DeckFieldChip" parent="DeckButton">
+        <item name="android:background">@drawable/deck_sel_chip</item>
+        <item name="android:textColor">@color/deck_chip_text</item>
+        <item name="android:textSize">7.5sp</item>
+        <item name="android:drawableLeft">@drawable/deck_chip_dot</item>
+        <item name="android:drawablePadding">2dp</item>
+        <item name="android:paddingLeft">3dp</item>
+        <item name="android:paddingRight">2dp</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <style name="DeckSwitch">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:thumb">@drawable/deck_thumb_switch</item>
+        <item name="android:track">@drawable/deck_track_switch</item>
+        <item name="android:switchMinWidth">38dp</item>
+        <item name="android:focusable">false</item>
+        <item name="android:clickable">false</item>
+    </style>
+
+    <style name="DeckRowLabel">
+        <item name="android:textColor">#FFE3E8EE</item>
+        <item name="android:textSize">9.5sp</item>
+    </style>
+
+    <style name="DeckRowState">
+        <item name="android:textColor">#FF8D96A3</item>
+        <item name="android:textSize">8sp</item>
+        <item name="android:layout_marginLeft">4dp</item>
+        <item name="android:layout_marginRight">4dp</item>
+    </style>
+
+    <!-- ================= 流量排行页控件（2.0 信号舱） ================= -->
+    <style name="UsageActionButton" parent="@android:style/Widget.Button">
+        <item name="android:background">@drawable/bg_usage_btn</item>
+        <item name="android:textColor">#FFF4F1EA</item>
+        <item name="android:textSize">14.5sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">46dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:layout_marginRight">10dp</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <style name="UsageRangeButton" parent="UsageActionButton">
+        <item name="android:background">@drawable/bg_usage_btn_range</item>
+        <item name="android:textColor">#FFDDF8EE</item>
+    </style>
+
+    <style name="UsageSortChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginRight">8dp</item>
+        <item name="android:background">@drawable/bg_usage_chip</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">42dp</item>
+        <item name="android:paddingLeft">17dp</item>
+        <item name="android:paddingRight">17dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:textColor">#FFC9D1DB</item>
+        <item name="android:textSize">14.5sp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 </resources>

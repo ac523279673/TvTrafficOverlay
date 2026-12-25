@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  1) 提供无障碍悬浮窗（TYPE_ACCESSIBILITY_OVERLAY）的窗口宿主与保活触发；
+  2) 仅监听窗口状态变化，用来判断飞牛TV 播放页是否在前台；
+     不读取窗口文字、不监听按键、不执行任何自动化操作。
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:description="@string/acc_service_desc"
+    android:notificationTimeout="300" />

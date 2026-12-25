@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 排序选项：选中用薄荷暗底，聚焦用信号橙描边 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF17261F" />
+            <stroke
+                android:width="2dp"
+                android:color="#FFFF7A45" />
+            <corners android:radius="9dp" />
+        </shape>
+    </item>
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF10241F" />
+            <stroke
+                android:width="1dp"
+                android:color="#FF2F7C67" />
+            <corners android:radius="9dp" />
+        </shape>
+    </item>
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF1F2329" />
+            <stroke
+                android:width="2dp"
+                android:color="#FFFF7A45" />
+            <corners android:radius="9dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF1B2026" />
+            <stroke
+                android:width="1dp"
+                android:color="#FF6E4130" />
+            <corners android:radius="9dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FF101318" />
+            <stroke
+                android:width="1dp"
+                android:color="#FF242A33" />
+            <corners android:radius="9dp" />
+        </shape>
+    </item>
+</selector>

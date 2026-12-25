@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 排行页搜索框：暗色内嵌玻璃，聚焦改为信号橙描边 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF151A20" />
+            <stroke
+                android:width="2dp"
+                android:color="#FFFF7A45" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#CC0B0D10" />
+            <stroke
+                android:width="1dp"
+                android:color="#FF262D36" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</selector>

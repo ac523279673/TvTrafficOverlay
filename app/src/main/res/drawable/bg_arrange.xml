@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 排列模式下被操作按钮的高亮底：琥珀色描边 + 淡底，与普通按钮的青色焦点态区分开 -->
+<!-- 排列模式下被操作按钮的高亮底：琥珀玻璃 + 亮描边 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#33FFB74D" />
+    <gradient
+        android:angle="315"
+        android:startColor="#59FFC56E"
+        android:centerColor="#40FF9F43"
+        android:endColor="#33FF7A18" />
     <stroke
         android:width="2dp"
-        android:color="#FFFFB74D" />
-    <corners android:radius="10dp" />
+        android:color="#FFFFE2B8" />
+    <corners android:radius="15dp" />
 </shape>

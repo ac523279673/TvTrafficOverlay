@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 时间范围按钮：薄荷选中底，聚焦为信号橙描边 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF0F1115" />
+            <stroke
+                android:width="1dp"
+                android:color="#FF1C2026" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF1F2329" />
+            <stroke
+                android:width="2dp"
+                android:color="#FFFF7A45" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF17241F" />
+            <stroke
+                android:width="1dp"
+                android:color="#FF3D8A73" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#1A63E0B3" />
+            <stroke
+                android:width="1dp"
+                android:color="#4D63E0B3" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+</selector>

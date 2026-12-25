@@ -1,206 +1,193 @@
-# TV Traffic Overlay
+# TV Overlay
 
-[![Build APK](https://github.com/ac523279673/TvTrafficOverlay/actions/workflows/build.yml/badge.svg)](https://github.com/ac523279673/TvTrafficOverlay/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/ac523279673/TvTrafficOverlay?label=release)](https://github.com/ac523279673/TvTrafficOverlay/releases/latest)
+[![Build APK](https://github.com/ac523279673/TVOverlay/actions/workflows/build.yml/badge.svg)](https://github.com/ac523279673/TVOverlay/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/ac523279673/TVOverlay?label=release)](https://github.com/ac523279673/TVOverlay/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Android](https://img.shields.io/badge/Android-6.0%2B-3ddc84.svg)](https://developer.android.com)
+[![Android](https://img.shields.io/badge/Android-4.0%2B-3ddc84.svg)](https://developer.android.com)
 
 [简体中文](README.md) | **English**
 
-A live network speed overlay for Android TV and TV boxes. Fully transparent, always on top: see upload and download speed at a glance, and check per-app traffic usage.
+TV Overlay is a floating-window utility for Android TVs and TV boxes. It shows live network speed and the current video's display information at the same time. The two windows are independent: each has its own position, text size, colours and visible fields. It also ranks network usage by app and, with Shizuku, splits current-boot traffic into local network and internet.
 
-Pure Android framework, no third-party dependencies. Source is MIT licensed. The UI ships in English and Simplified Chinese, following the system language. **Runs on Android 4.0 (API 14) and newer**, so old TV boxes are supported too.
+The speed window uses only the Android framework and does not need Shizuku or root. The display info window works without either as well, showing the current display output's mode, resolution and refresh rate. Shizuku or root lets it read actual picture parameters, and root adds real bitrate.
 
-## Screenshots
+Requires Android 4.0 (API 14) or newer. The interface is available in English and Simplified Chinese and follows the system language. The source code is licensed under the MIT License.
 
-| Settings | App ranking |
-|---|---|
-| ![Settings](docs/preview_settings_en.png) | ![Ranking](docs/preview_usage_en.png) |
+### About the name
 
-The Chinese UI:
+Version 2.0 uses the name 电视悬浮窗 (TV Overlay). The earlier name was "TV 流量悬浮窗" (TV Traffic Overlay), and the project was formerly called `TvTrafficOverlay`. The GitHub repository has been renamed from `ac523279673/TvTrafficOverlay` to `ac523279673/TVOverlay`. Starting with 2.0, the package name is `com.tv.overlay`, a separate app from the old `com.tvtraffic.overlay`. It does not replace older builds or migrate their settings and permissions, so permissions must be granted again.
 
-| Settings | Arrange mode | App ranking |
+## Preview
+
+| Permissions | Layout | Style & info |
 |---|---|---|
-| ![Settings](docs/preview_settings.png) | ![Arrange](docs/preview_arrange.png) | ![Ranking](docs/preview_usage.png) |
+| ![Permissions](docs/preview_2.0_perms.png) | ![Layout](docs/preview_2.0_layout.png) | ![Style & info](docs/preview_2.0_style.png) |
 
-The overlay itself (transparent, upload on the left, download on the right):
+| Update & about | App usage |
+|---|---|
+| ![Update & about](docs/preview_2.0_about.png) | ![App usage](docs/preview_2.0_usage.png) |
 
-![Overlay](docs/preview_overlay.png)
+| Xiaomi TV / HyperOS on a real device (HyperOS 3.0.2.0) |
+|---|
+| ![Xiaomi TV / HyperOS on a real device](docs/preview_2.0_hyperos.webp) |
 
 ## Features
 
-| Feature | Notes |
-|---|---|
-| Live speed | Refreshed every second, **upload on the left, download on the right** (`↑` up, `↓` down); units switch automatically between B/KB/MB/GB |
-| Transparent, on top | Draws text only. A text shadow keeps it readable on bright content; an optional translucent background is one tap away |
-| Free positioning | Drag it anywhere with touch or a mouse, or use Left / Right / Up / Down in settings to push it to the **very edge** of the screen. Step size 2 / 8 / 24 / 48 / 120 dp, plus Center to jump back to the middle. Stored as screen ratios, so it survives resolution changes |
-| Four corners | Top left / bottom left / top right / bottom right, one button each |
-| Text colour | Separate colours for download and upload, 8 swatches each; dark colours automatically get a light shadow |
-| All installed apps | **Every installed app is listed**, including those with no traffic in the period (sorted to the bottom and dimmed). Ranges: since boot / last 7 days / last 30 days. Each row shows the **total**, with the up/down split underneath |
-| Sort menu | Always-visible chips: traffic high→low, low→high, name A→Z, Z→A |
-| Never grabs focus | Permanently `FLAG_NOT_FOCUSABLE`. The overlay never takes over the remote, so every other app keeps its keys and back button |
-| Auto start | Restores the overlay after boot if it was on, and after an update. Can be turned off |
-| Global font | Bundled MiSans for both the overlay and the settings screen; digits use a fixed-width measurement so the readout does not jitter |
-| Position lock | Prevents accidental drags |
-| Bilingual | All UI strings live in resources: `values-zh` for Simplified Chinese, English as the default. Chinese system language gets Chinese, everything else gets English |
-| Legacy support | Works from Android 4.0 (API 14): 4.x uses a `TYPE_PHONE` overlay with the Holo theme, 5.0+ switches to Material and `TYPE_APPLICATION_OVERLAY` |
+### Speed window
 
-## Install
+- Shows total upload and download speed and refreshes once per second. Upload is on the left and download on the right; the unit switches automatically between B, KB, MB and GB.
+- You can drag it anywhere or snap it to a screen corner. The on-screen direction keypad moves it in steps, and its centre key returns it to the middle of the screen.
+- While position lock is on, dragging, arrow keys, corner keys, the centre key and Smart layout leave the window where it is.
+- The background can be translucent or transparent. Text size, upload colour and download colour are adjustable.
 
-Grab `TvTrafficOverlay-v1.0-android4.apk` (about 2.4 MB) from the **Releases** page, or build it yourself (see below).
+### Display info window
 
-> Releases ships two builds: **`v1.0`** requires Android 6.0+; **`v1.0-android4`** goes down to Android 4.0 and covers 4.0 through the latest release — use it for old TV boxes. Both share the same package name and signing key, so either installs over the other and keeps your settings.
+- It has its own window, separate from the speed window. You can drag it independently or move it with the direction keypad; it starts in the bottom-right corner.
+- It shows three lines: source, picture mode, resolution and frame rate on line 1; total, video and audio bitrate on line 2; decoder, bit depth and pixel format on line 3.
+- Each item has its own switch. "Values only" removes the labels from the bitrate and codec lines, and "Hide empty fields" hides fields that currently have no data.
+- Pausing playback leaves the last display info on screen.
+- Reading modes:
 
-Three ways to install:
+| Mode | Requirements | What it shows |
+|---|---|---|
+| Display output | None | Current display output mode, resolution and refresh rate |
+| Shizuku system read | Android 7.0+ and Shizuku permission | Actual picture mode, resolution, frame rate and codec info; bitrate only when the player or codec reports it, otherwise `--` |
+| Root direct read | Root permission | Reads the same fields as Shizuku, plus real video and audio track bitrates from the current player; total bitrate is the sum of both tracks. For local files, bitrate is file size × 8 ÷ duration |
 
-1. **USB drive**: copy the APK to a drive, plug it into the TV, open it with the built-in file manager (allow "install unknown apps").
-2. **adb**: `adb connect TV_IP:5555` then `adb install -r TvTrafficOverlay-v1.0-android4.apk`
-3. **TV assistant apps** such as Dangbei Assistant or Shafa Market.
+Android's public APIs expose only the current display output's mode, resolution and refresh rate. Actual picture mode, frame rate and decoder info come from SurfaceFlinger and `media.metrics`, which a normal app cannot read. On Android 7.0+, Shizuku runs those system reads with shell privileges. Shell access still cannot see track bitrates inside the player process, so bitrate shows `--` when the player does not report it. Root can read the player process's media objects directly (for example, Media3/ExoPlayer's `Format`) to get the current video and audio track bitrates; for local files, bitrate is file size × 8 ÷ duration. Neither method operates the UI or reads screen text. When data is unavailable, the app does not use device or app network speed to estimate bitrate.
 
-> The APK in Releases is signed with the default Android debug certificate and is meant for sideloading. If you redistribute it or publish it, sign it with your own keystore.
+### App usage ranking
 
-Requires Android 4.0 (API 14) or newer. Works on TVs, boxes and phones. On Android 6.0 and older the per-app ranking only covers the current boot — see [Compatibility](#compatibility-android-40--60).
+- Shows download, upload and total usage per app for the current boot, the last 7 days and the last 30 days. Select an entry to see details.
+- The ranking page uses the same Signal Deck dark theme as Settings. The search box and the "Current boot / Last 7 days / Last 30 days" range buttons stay at the top. The stats start time, app count and source are at the right end of the sort bar. The four-cell summary shows only Total, Download, Upload and LAN / WAN.
+- Each app row is a compact two-line card. The first line holds the icon tray, app name and total traffic on the right. The second line holds the package name and LAN / WAN pill side by side, with download and upload details on the right. Four or more rows fit on a standard screen. Selecting an app opens a matching dark glass details dialog with its icon, name, package name, User app / System app badge, a large total figure and Download / Upload stat boxes. The current-boot view also shows the LAN / WAN split; the 7-day and 30-day views note that only total traffic is available.
+- The search box filters by app name or package name and ignores case. The sort bar has only two buttons: Name and Traffic. Select the other button to change the sort field, or select the active button again to reverse the order. The arrows always mean: Name ↑ A–Z, Name ↓ Z–A; Traffic ↑ highest first, Traffic ↓ lowest first. The default is highest traffic first (Traffic ↑), and the app remembers the choice.
+- Settings, the ranking page and the details dialog share a 960×540dp reference canvas that scales to any landscape resolution. Density is derived from the actual screen pixels, the window fills the screen including system bars and cutout areas, and the layout absorbs any extra width or height. It is no longer tied to 1920×1080, so the top black band, bottom clipping and overflow on high-density screens are gone. Scaling applies only to the Settings and ranking activities; it does not change the system density used by the overlay service.
+- With Shizuku permission, the current-boot view also shows local-network and internet traffic. RFC1918 ranges, IPv6 ULA, link-local and loopback addresses count as local; `100.64.0.0/10` and other addresses count as internet. The split is an estimate: the app counts active connections in `/proc/net` and apportions the system's per-UID byte counts by those connection counts. It covers the current boot only; the 7-day and 30-day views show total traffic only. Without Shizuku, total traffic is still available.
+- Apps sharing one UID cannot be separated; each shows the same numbers and is marked "Shared UID".
 
-## Granting permissions (important)
+### Settings and remote
 
-TV systems usually have **no** settings entry for "Display over other apps" or "Usage access", so grant them over adb:
+- The Settings screen has four pages: Permissions, Layout, Style & info, and Update & about. The two master switches for the overlay windows stay at the top.
+- Settings uses the same 960×540dp reference canvas, scales dp/sp from the actual screen resolution and fills the screen. TV UI overrides and emulated resolutions no longer produce a top black band or bottom clipping.
+- The D-pad moves focus, OK confirms or toggles, Back returns to the sidebar, and number keys 1–4 switch pages directly.
+- The target button below the direction keypad switches control between the speed window and the display info window. Corner keys, arrow keys and the centre key then move the selected window.
+- Smart layout asks for confirmation first. Once confirmed, it arranges the two windows in the old combined layout: speed window on top, display info below, centred horizontally on the wider window and anchored to the current corner (bottom-right by default).
+
+### Background and updates
+
+- Boot start: overlays that were enabled before shutdown are restored after boot.
+- The accessibility service does two things. On Android 6.0+ Xiaomi TVs and HyperOS, it hosts the overlay so the system does not clear it after you return to the home screen. It also writes itself back to the enabled services list if it is removed. Android 4.0–5.1 does not use this keep-alive path.
+- On Android 6.0+, notification access and a local sync account help keep the service alive. The notification listener never reads or processes notifications, and the sync account is local only and transfers no data.
+- In-app updates read the latest GitHub Release, download the APK, verify its package name, version code and signature, then open the system installer. Android 9+ tries PackageInstaller first and falls back to the system installer when the firmware has no confirmation screen.
+
+## Install and upgrade
+
+Download `TVOverlay-2.0.apk` from the Releases page and copy it to the TV or box, or use adb:
 
 ```bash
-adb connect 192.168.x.x:5555          # your TV's IP; enable network debugging in developer options first
-adb shell appops set com.tvtraffic.overlay SYSTEM_ALERT_WINDOW allow
-adb shell appops set com.tvtraffic.overlay GET_USAGE_STATS allow
+adb connect <TV-IP>:5555
+# 2.0 uses the new package name com.tv.overlay and does not replace the old com.tvtraffic.overlay app; install it as a new app:
+adb install -r TVOverlay-2.0.apk
 ```
 
-- The first one is the **overlay permission**; without it the overlay never appears.
-- The second is the **usage access permission**; without it the app ranking screen cannot open. Live speed is unaffected, because it reads system-wide `TrafficStats`.
+> The APK in Releases is signed with the Android debug certificate and is intended for direct installation. If you plan to distribute it to others or publish it on an app store, sign it with your own keystore.
 
-Come back to the app and both status lines turn green.
+System requirement: Android 4.0 (API 14) or newer.
 
-Some devices (Xiaomi TVs, some projectors) do expose "App permissions → Display over other apps" in settings; if yours does, you can skip the first command.
+## First setup
 
-> **Android 6.0 and older does not need this step**: the overlay permission is granted at install and there is no usage-access switch. The settings screen shows a grey "not required" and hides the grant button.
+TV firmware usually has no visible entry for "Display over other apps" or "Usage access", so grant them with adb:
 
-## Usage
+```bash
+adb shell appops set com.tv.overlay SYSTEM_ALERT_WINDOW allow
+adb shell appops set com.tv.overlay GET_USAGE_STATS allow
+```
 
-1. Open the app and check that both permissions show as granted.
-2. Tap "Show overlay" and go back to the home screen — `↑ xx KB/s  ↓ xx MB/s` appears in the top right corner.
-3. Position:
-   - Touch / mouse: drag the overlay anywhere; the position is remembered on release. A single tap does nothing, so you cannot move it by accident.
-   - Remote: use Left / Right / Up / Down in settings, one step per press; Step cycles 2 / 8 / 24 / 48 / 120 dp; Center puts it back in the middle.
-   - The overlay never takes over the remote, so the remote keeps working in every app.
-   - The four corner buttons jump straight to a corner.
-   - **Custom order**: long-press OK on any position button for about 0.6 s — the button turns amber. Left / Right then swap it with a neighbour, OK saves, Back cancels. A button only moves inside its own row, and the order survives a restart.
-4. Colours: pick a colour for download and upload under "Text color"; it applies immediately.
-5. Font size, background and text colour can all be changed on the main screen without restarting.
-6. Ranking: the button in the top right cycles the time range; sorting is a row of chips above the list. The list contains every installed app — **apps without traffic sit at the bottom, greyed out**. Moving with the remote highlights the selected row with a cyan outline; press OK for details (total, up/down, app type).
-   At the end of the summary line you can see the data source: "system stats" means the numbers are complete, an orange "since boot only (grant usage access)" means the permission is missing and only some apps have data.
+The first grants overlay permission; the second grants usage access for app traffic statistics. Live speed uses the system TrafficStats API and needs no extra permission. Without usage access, only app usage ranking is affected. The local/internet split in the ranking also needs Shizuku installed and authorised on the box; total traffic works without it.
 
-## How it works
+### Xiaomi TV / HyperOS
 
-- **Live speed**: `TrafficStats.getTotalRxBytes()/getTotalTxBytes()` sampled twice and divided by the time delta. This is the kernel interface counter, covering Wi-Fi, Ethernet and mobile data — no permissions, negligible battery cost.
-- **Per-app traffic**: `NetworkStatsManager.querySummary()` aggregated by uid, querying Wi-Fi / mobile / Ethernet (type 9) separately and merging. The system persists this data, so historical ranges work. Without permission it falls back to `TrafficStats.getUidRxBytes()` (current boot only).
-- **Overlay**: `TYPE_APPLICATION_OVERLAY` (Android 8+) / `TYPE_PHONE` (older), with `FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL | FLAG_LAYOUT_IN_SCREEN`. Corners are aligned with `Gravity`, so the window stays flush when its width changes.
-- **Foreground service**: required by Android 8+, with an `IMPORTANCE_MIN` notification. `POST_NOTIFICATIONS` is neither declared nor requested, so Android 13+ never shows a permission dialog; the notification exists only as a service placeholder.
-- **Auto start**: `BOOT_COMPLETED` / `QUICKBOOT_POWERON` / `MY_PACKAGE_REPLACED`. On boot the overlay is attached after an 8 s delay so the window service is ready and `addView` does not fail.
-- **Position**: corners use `Gravity`; dragging or nudging switches to free mode, where coordinates are stored as **ratios** of screen width/height. Ratios are kept in memory and only written to disk on release, so the per-second style sync cannot drag the window back to an old position.
-- **Bounds**: the window has `FLAG_LAYOUT_IN_SCREEN`, so `lp.x / lp.y` are full-screen coordinates and clamping must use the real screen size (`getMaximumWindowMetrics()` on API 30+, `Display.getRealMetrics()` below). `getResources().getDisplayMetrics()` returns the app's available area — on TVs the overscan safe area shrinks it, which is exactly why the window could never reach the right and bottom edges. With no background the container padding drops to 2 dp so the text visually touches the edge.
-- **Font**: MiSans (Regular + DemiBold) in `assets/fonts/`, subset with fontTools (GB2312 + Latin + common symbols, 7544 characters), which brings each weight from 7.6 MB down to 1.7 MB.
-- **Package visibility**: Android 11+ restricts `getInstalledApplications()` / `getPackagesForUid()` unless `QUERY_ALL_PACKAGES` is declared, which used to drop entries from the list.
-- **List contents**: driven by `getInstalledApplications()` (disabled packages skipped), traffic looked up by uid. When several packages share a uid, each gets its own row marked "shared uid". Icons and labels are cached in memory so the 10 s refresh does not re-parse APKs.
-- **Sorting**: names use `Collator.getInstance()` (follows the system language), so Chinese sorts by pinyin rather than UTF-16 code points. Sorting only affects presentation; it does not re-query.
-- **Legacy support**: `minSdk 14`. Android 4.0–4.4 still runs Dalvik, where any reference to a class the platform does not have can throw `VerifyError`, so `AppOpsManager` (19+), `NetworkStatsManager` (23+) and `NotificationChannel` (26+) each live in their own class (`UsageAccess`, `NetworkStatsQuery`, `NotiCompat`) that is never loaded on old versions; scattered newer methods such as `Long.compare` (19+) and `View.setBackground` (16+) are funnelled through `Compat`.
-- **Localisation**: every UI string lives in `strings.xml` — English in `values/`, Simplified Chinese in `values-zh/`. English labels are longer, and the first button row overflows the available width on a 1280×720 TV (about 757 dp), so that row is wrapped in a `HorizontalScrollView` that follows focus.
+Android 4.0–5.1 does not include the Xiaomi TV / HyperOS keep-alive path, so normal overlay permission is enough. The Settings screen hides the accessibility and notification access cards, and auto-start runs only "boot broadcast → start service"; the notification listener and sync-account keep-alive do not run.
 
-## Compatibility (Android 4.0 ~ 6.0)
+If the overlay disappears after you press Home, enable the accessibility service for "TV Overlay" in system settings. The accessibility service then hosts the overlay, so it no longer relies on normal overlay permission.
 
-Old TV boxes (4.0–4.4) and modern systems use two different sets of APIs:
+On Android 13 / 14, the accessibility switch can be greyed out after sideloading. Allow restricted settings first:
 
-| Capability | Android 4.0 ~ 5.1 (API 14–22) | Android 6.0+ (API 23+) |
+```bash
+adb shell appops set com.tv.overlay ACCESS_RESTRICTED_SETTINGS allow
+```
+
+If normal overlay permission was set to `allow` with adb and the overlay is still cleared after enabling accessibility, set it back to the default:
+
+```bash
+adb shell appops set com.tv.overlay SYSTEM_ALERT_WINDOW default
+```
+
+### Keeping the service alive
+
+On Android 6.0+, the keep-alive path restarts the service through notification access and a local sync account. When `WRITE_SECURE_SETTINGS` is granted, it also writes a removed accessibility service back to the enabled list:
+
+```bash
+adb shell cmd notification allow_listener com.tv.overlay/com.tv.overlay.OverlayNotificationListenerService
+adb shell pm grant com.tv.overlay android.permission.WRITE_SECURE_SETTINGS
+```
+
+Android 4.0–5.1 does not use the Xiaomi TV / HyperOS keep-alive path; Android 6.0+ adds notification access and sync-account keep-alive.
+
+## Permissions and privacy
+
+- Traffic statistics, app usage ranking and display info reading all happen on the device. The app does not capture packets or upload data.
+- Network access is used only to check for updates and download a new APK.
+- The accessibility service only hosts the overlay and checks window state. It does not read window text, send key events or automate anything.
+- The notification listener is only a rebind entry point and does not read notification content.
+- The app can list installed apps to show the traffic ranking; the app list is not uploaded.
+
+## Compatibility
+
+| Feature | Android 4.0–5.1 | Android 6.0+ |
 |---|---|---|
-| Live speed | ✅ `TrafficStats` kernel counters, no permission | ✅ Same |
-| Overlay | ✅ `TYPE_PHONE`, permission granted at install | ✅ `TYPE_APPLICATION_OVERLAY`, must be granted in settings |
-| Theme | Holo (`values/`) | Material (`values-v21/`) |
-| Per-app ranking | ⚠️ Only `TrafficStats.getUidRxBytes()`, i.e. **since boot**; some 4.x kernels do not track per-uid counters and show 0 | ✅ `NetworkStatsManager`, 7-day / 30-day ranges survive reboots |
-| Range button | Greyed out, fixed to "Since boot" | Three ranges, switchable |
+| Live speed | Supported | Supported |
+| Overlay window | `TYPE_PHONE` | `TYPE_APPLICATION_OVERLAY` or accessibility overlay |
+| Xiaomi TV / HyperOS keep-alive | Not provided | Supported |
+| App usage ranking | Current boot only | Current boot, last 7 days, last 30 days |
+| Local/internet split (Shizuku) | Not supported | Supported with Shizuku, current boot only |
+| Theme | Holo (4.x) | Material (5.0+) |
+| Display info (Shizuku) | Not supported | Android 7.0+; not available on Android 6.0 |
+| Display info (root) | Readable with root | Readable with root |
 
-The ranking header on 4.x says "since boot only (Android 5.1 and older has no long-term stats)" — that is expected, not a bug.
+Android below 6.0 has no usage access and no traffic statistics across reboots. Some 4.x kernels do not report per-app traffic; the ranking shows 0 while live speed still works.
 
 ## Known limitations
 
-- The overlay sits above **all** windows, including full-screen video. On some devices the DRM layer (Netflix and similar) covers it; this is a system restriction with no workaround.
-- The speed shown is the **whole device** (all interfaces summed), not per app. Per-app live speed would need high-frequency `NetworkStatsManager` queries — too much power and latency for little gain.
-- Ethernet: on some TVs the wired interface is missing from NetworkStats, so the ranking may under-report wired traffic, while live speed stays correct (kernel counters).
-- The ranking is built from installed apps, so no package is missing; conversely, uids without an installed package (kernel threads, leftovers from uninstalled apps, some system daemons) do not appear.
-- Android 6.0 and older has no `NetworkStatsManager`; the ranking is limited to the current boot. On a few 4.x kernels `getUidRxBytes()` returns `UNSUPPORTED`, so every app shows 0 while live speed still works.
-- When several apps share a uid (e.g. `android.uid.system`) their traffic cannot be split; each shows the same number marked "shared uid", and the summary de-duplicates by uid so nothing is double counted.
+- The overlay sits above all windows. Some devices hide overlays over DRM content; this is a system limitation.
+- Live speed is the whole-device total, not a per-app rate.
+- On a few TVs, Ethernet traffic is missing from NetworkStats, so app usage ranking can lack entries while live speed still works.
+- Apps sharing one UID cannot be separated; each shows the same numbers and is marked "Shared UID".
+- The local/internet split is an estimate based on active connection counts. Traffic from short-lived connections, connectionless UDP, or periods when both the overlay service and the ranking page are stopped may be misattributed or missed. Without Shizuku, only total traffic is shown.
+- After a reboot, Shizuku must be started again. Bitrate shows `--` when the player does not report it.
+- Without Shizuku or root, display info only shows the current display output, not real video bitrate or codec details.
+- 2.0 has been tested on a Xiaomi TV (MiTV-AZFU0, Android 14, 1920×1080@320dpi) and a Samsung SM-F731U (Android 15, 1280×720 override and 1920×1080 landscape). At 1280×720, Settings, the ranking page and the details dialog scale to 2/3 of the 1080p pixel size and remain fully visible. With system density forced to 160dpi, they keep the same 960×540dp adaptive canvas. 4K, other aspect ratios and HyperOS TV firmware have not been tested.
 
-## Changelog
-
-**v1.0-android4** (legacy build)
-
-- Same code as v1.0, with the minimum lowered from Android 6.0 to **Android 4.0 (API 14)** for older TV boxes
-- 4.x uses a `TYPE_PHONE` overlay with the Holo theme; 5.0+ keeps Material and `TYPE_APPLICATION_OVERLAY`
-- Below 6.0 the per-app ranking falls back to "since boot" and says so; the range button is greyed out
-- Below 6.0 there is no usage-access switch, so the permission row shows a grey "not required" and hides the grant button
-
-**v1.0**
-
-- First public release: live up/down speed, corner or free positioning, per-app ranking, English and Chinese
-- Requires Android 6.0+
-
-## Project layout
-
-```
-app/src/main/java/com/tvtraffic/overlay/
-  MainActivity.java          Permission checks + settings screen (nudging, button arrangement)
-  OverlayService.java        Foreground service + overlay + per-second sampling + bounds clamping
-  TrafficSampler.java        Speed delta calculation
-  AppUsageRepository.java    Traffic aggregation by uid (NetworkStatsManager + fallback)
-  AppUsageActivity.java      App traffic ranking (sort chips / summary / details)
-  Fonts.java                 MiSans loading and global application
-  Fmt.java                   Speed / volume formatting
-  Prefs.java                 Preferences
-  BootReceiver.java          Auto start
-  Compat.java                Legacy shims (overlay permission / setBackground / Long.compare)
-  UsageAccess.java           Usage-access check (AppOpsManager, API 19+, isolated)
-  NetworkStatsQuery.java     NetworkStatsManager queries (API 23+, isolated)
-  NotiCompat.java            Notification channel (API 26+, isolated)
-app/src/main/res/
-  values/strings.xml         English (default)
-  values-zh/strings.xml      Simplified Chinese
-  values/styles.xml          Base theme (Holo, API 14+)
-  values-v21/styles.xml      Material theme for Android 5.0+
-```
-
-## Building
+## Build
 
 ```bash
-# Requires JDK 17+ and an Android SDK (platform 34, build-tools 34.0.0)
-git clone https://github.com/ac523279673/TvTrafficOverlay.git
-cd TvTrafficOverlay
+# JDK 17 and Android SDK 34 are required
+git clone https://github.com/ac523279673/TVOverlay.git
+cd TVOverlay
 echo "sdk.dir=/path/to/android-sdk" > local.properties
 ./gradlew assembleDebug
 # Output: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-`assembleRelease` needs your own `signingConfig` in `app/build.gradle`; the repository ships no signing material.
-
-No third-party dependencies, pure framework. The APK is about 2.6 MB, of which the fonts take 3.4 MB uncompressed.
+The core overlay and traffic code rely only on the Android framework. Display info can optionally use the Shizuku API (`dev.rikka.shizuku:api` and `provider`, loaded only on Android 7.0+), and the local/internet split reads `/proc/net` on the device after Shizuku permission is granted. `assembleRelease` needs your own signing config in `app/build.gradle`; the repository contains no signing material.
 
 ## License
 
-Source code is under the **MIT License**, see [LICENSE](LICENSE).
+The source code is licensed under the MIT License. See [LICENSE](LICENSE).
 
-The bundled **MiSans** font does not fall under MIT: it is published by Xiaomi and free for commercial use, but the font itself may not be modified or resold, and you must credit MiSans. The files in this repository are character subsets with unmodified glyphs. Details and how to replace them are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## Disclaimer
-
-The app reads `TrafficStats` and `NetworkStatsManager` through public Android APIs. It does not capture packets, does not read app content, and does not upload anything — all statistics stay on the device.
-
-The software is provided "as is", without warranty of any kind. The author is not liable for device issues or inaccurate numbers; please evaluate before installing it on your device.
+The bundled MiSans font is published by Xiaomi and free for commercial use, but it is not covered by the MIT License. You may not modify the font or resell it on its own. The repository ships a subset; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Contributing
 
-- Found a bug or have an idea? Open an issue, ideally with the device model, Android version and steps to reproduce.
-- Before sending a PR, make sure `./gradlew assembleDebug` passes; for UI changes a screenshot helps.
-- The project deliberately stays "zero dependency, pure framework" — please explain the reasoning before adding a library.
+Bug reports and feature suggestions are welcome in Issues. Please include the device model, Android version and steps to reproduce the problem. Before opening a PR, make sure `./gradlew assembleDebug` passes. If you changed the UI, a screenshot helps.
