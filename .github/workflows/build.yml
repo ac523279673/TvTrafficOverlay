@@ -36,6 +36,7 @@ jobs:
 
       - name: Build debug APK
         run: |
+          sed -i 's/\r$//' gradlew
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
