@@ -1,0 +1,38 @@
+name: Fix gradlew line endings
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/fix-gradlew.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Normalize gradlew to LF
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('gradlew')
+          data = p.read_bytes()
+          fixed = data.replace(b'\r\n', b'\n')
+          print('before_bytes', len(data), 'after_bytes', len(fixed))
+          if fixed != data:
+              p.write_bytes(fixed)
+          PY
+          if git diff --quiet; then
+            echo 'Already normalized'
+            exit 0
+          fi
+          git add gradlew
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Normalize gradlew line endings'
+          git push origin HEAD:main
