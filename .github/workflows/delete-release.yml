@@ -18,6 +18,7 @@ jobs:
       - name: Delete v1.37 release and tag
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ac523279673/TvTrafficOverlay
         run: |
           gh release delete v1.37 --yes --cleanup-tag
           echo "Deleted v1.37 release and tag"

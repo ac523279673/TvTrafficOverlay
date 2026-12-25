@@ -1,1 +1,2 @@
 delete-release: v1.37
+retry: 2
