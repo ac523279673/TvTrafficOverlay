@@ -1,0 +1,8 @@
+{
+  "version": "1.37",
+  "version_code": 42,
+  "apk_url": "https://aka.doubaocdn.com/s/8rdXMLHiCG",
+  "sha256": "d410040366e10c7d46c88f4aa8824ca1b92fcb362a904745d47888bbbae7c4a4",
+  "title": "v1.37 · 更新通道改为 GitHub Releases",
+  "changelog": "- 应用内「检查更新」改为读取 GitHub Releases 的 Latest Release 与 APK 附件，不再读取飞书云文档\n- Release 正文作为更新说明，APK 附件直接下载；下载后仍校验包名、versionCode 与签名\n- 设置页更新说明、错误提示与「打开通道」按钮同步改为 GitHub Releases 文案\n- 其余功能与界面保持不变（基于 v1.36）"
+}
