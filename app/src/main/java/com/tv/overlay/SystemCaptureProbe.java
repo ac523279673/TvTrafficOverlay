@@ -704,7 +704,7 @@ final class SystemCaptureProbe {
                             if (n <= 0) continue;
                             synchronized (out) {
                                 if (out.length() < 4 * 1024 * 1024) {
-                                    out.append(new String(buf, 0, n, java.nio.charset.StandardCharsets.UTF_8));
+                                    out.append(new String(buf, 0, n, java.nio.charset.Charset.forName("UTF-8")));
                                 }
                             }
                         }

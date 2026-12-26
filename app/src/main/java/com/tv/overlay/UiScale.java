@@ -1,5 +1,6 @@
 package com.tv.overlay;
 
+import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
@@ -63,6 +64,7 @@ final class UiScale {
     }
 
     /** API 17+：读取真实屏幕像素并按 960×540dp 基准换算独立 Resources 的密度。 */
+    @TargetApi(17)
     private static final class Api17 {
         static Context wrap(Context base) {
             Resources baseRes = base.getResources();
@@ -108,6 +110,7 @@ final class UiScale {
     }
 
     /** API 21+ 把状态栏、导航栏设为透明，避免残存色带。 */
+    @TargetApi(21)
     private static final class Api21 {
         static void transparentBars(Window window) {
             window.setStatusBarColor(Color.TRANSPARENT);
@@ -116,6 +119,7 @@ final class UiScale {
     }
 
     /** API 28+ 允许内容绘制到刘海区域。 */
+    @TargetApi(28)
     private static final class Api28 {
         static void applyCutout(Window window) {
             WindowManager.LayoutParams lp = window.getAttributes();
@@ -131,6 +135,7 @@ final class UiScale {
     }
 
     /** API 30+：内容延展到系统栏区域，并沉浸式隐藏状态栏、导航栏。 */
+    @TargetApi(30)
     private static final class Api30 {
         static void apply(Window window) {
             window.setDecorFitsSystemWindows(false);

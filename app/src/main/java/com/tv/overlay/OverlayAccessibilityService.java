@@ -400,12 +400,15 @@ public class OverlayAccessibilityService extends AccessibilityService {
 
     private void configureServiceInfo() {
         try {
-            AccessibilityServiceInfo info = getServiceInfo();
-            if (info == null) return;
-            info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
-            info.notificationTimeout = 300;
-            info.flags = 0;
-            setServiceInfo(info);
+            // getServiceInfo 是 API 16 才有的；4.0/4.1 上不启用无障碍保活
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+                AccessibilityServiceInfo info = getServiceInfo();
+                if (info == null) return;
+                info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
+                info.notificationTimeout = 300;
+                info.flags = 0;
+                setServiceInfo(info);
+            }
         } catch (Throwable ignored) {
         }
     }

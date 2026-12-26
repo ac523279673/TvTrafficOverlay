@@ -194,7 +194,7 @@ public class MainActivity extends Activity {
         }
         setContentView(R.layout.activity_main);
         UiScale.applyImmersive(this);
-        findViewById(R.id.root_scroll).setBackground(new DeckBackgroundDrawable(this));
+        Compat.setBg(findViewById(R.id.root_scroll), new DeckBackgroundDrawable(this));
         Fonts.apply(this, getWindow().getDecorView());
         TextView tvHintResolution = findViewById(R.id.tv_hint_bar_right);
         if (tvHintResolution != null) {
@@ -277,7 +277,7 @@ public class MainActivity extends Activity {
         };
         for (int id : gridCanvasIds) {
             View canvas = findViewById(id);
-            if (canvas != null) canvas.setBackground(new DeckGridDrawable(this));
+            if (canvas != null) Compat.setBg(canvas, new DeckGridDrawable(this));
         }
         initTabs();
         tvSystemStatus = findViewById(R.id.tv_system_status);
@@ -1234,7 +1234,7 @@ public class MainActivity extends Activity {
         g.setColor(fillColor);
         g.setStroke(Math.max(1, dp(1)), strokeColor);
         g.setCornerRadius(dp(9));
-        tv.setBackground(g);
+        Compat.setBg(tv, g);
         tv.setTextColor(textColor);
     }
 
@@ -1270,10 +1270,10 @@ public class MainActivity extends Activity {
         }
         boolean bg = prefs.showBackground();
         if (previewFlowBox != null) {
-            previewFlowBox.setBackground(previewBoxBg(bg, 0x55B8C9DC));
+            Compat.setBg(previewFlowBox, previewBoxBg(bg, 0x55B8C9DC));
         }
         if (previewSpecsBox != null) {
-            previewSpecsBox.setBackground(previewBoxBg(bg, 0x5563E0B3));
+            Compat.setBg(previewSpecsBox, previewBoxBg(bg, 0x5563E0B3));
         }
     }
 

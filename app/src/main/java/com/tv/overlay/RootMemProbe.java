@@ -1,7 +1,9 @@
 package com.tv.overlay;
 
+import android.annotation.TargetApi;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
+import android.os.Build;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -628,25 +630,8 @@ public final class RootMemProbe {
             if (cached != null && cached[0] == size && cached[1] == mtime) {
                 return cached[2];
             }
-            long durationUs = 0L;
-            MediaExtractor ex = new MediaExtractor();
-            try {
-                ex.setDataSource(f.getAbsolutePath());
-                int tracks = ex.getTrackCount();
-                for (int i = 0; i < tracks; i++) {
-                    try {
-                        MediaFormat mf = ex.getTrackFormat(i);
-                        long d = mf.getLong(MediaFormat.KEY_DURATION);
-                        if (d > durationUs) durationUs = d;
-                    } catch (Throwable ignored) {
-                    }
-                }
-            } finally {
-                try {
-                    ex.release();
-                } catch (Throwable ignored) {
-                }
-            }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN) return -1L;
+            long durationUs = Api16.durationUs(f);
             if (durationUs <= 500000L) return -1L;
             long bps = Math.round((double) size * 8.0 * 1000000.0 / durationUs);
             if (bps < 30000L || bps > 500000000L) return -1L;
@@ -954,6 +939,34 @@ public final class RootMemProbe {
                 yuvCtxs.add(c);
             }
             idx += 3;
+        }
+    }
+
+    /** MediaExtractor 是 API 16 才有的，单独放到低版本不会加载的类里。 */
+    @TargetApi(16)
+    private static final class Api16 {
+        static long durationUs(File f) {
+            long durationUs = 0L;
+            MediaExtractor ex = new MediaExtractor();
+            try {
+                ex.setDataSource(f.getAbsolutePath());
+                int tracks = ex.getTrackCount();
+                for (int i = 0; i < tracks; i++) {
+                    try {
+                        MediaFormat mf = ex.getTrackFormat(i);
+                        long d = mf.getLong(MediaFormat.KEY_DURATION);
+                        if (d > durationUs) durationUs = d;
+                    } catch (Throwable ignored) {
+                    }
+                }
+            } catch (Throwable ignored) {
+            } finally {
+                try {
+                    ex.release();
+                } catch (Throwable ignored) {
+                }
+            }
+            return durationUs;
         }
     }
 }

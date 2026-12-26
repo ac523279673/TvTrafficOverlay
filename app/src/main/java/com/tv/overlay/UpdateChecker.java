@@ -206,6 +206,8 @@ public final class UpdateChecker {
                     String name = asset.optString("name", "");
                     String lower = name.toLowerCase(Locale.US);
                     if (!lower.endsWith(".apk")) continue;
+                    // 独立的旧安卓兼容包不参与自动更新，避免把通用版用户切到兼容包
+                    if (lower.contains("android4") || lower.contains("legacy")) continue;
                     String url = asset.optString("browser_download_url", "");
                     if (!(url.startsWith("https://") || url.startsWith("http://"))) continue;
                     boolean preferred = lower.startsWith("tvoverlay-");

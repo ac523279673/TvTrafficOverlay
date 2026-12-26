@@ -2,6 +2,7 @@ package com.tv.overlay;
 
 import android.accounts.Account;
 import android.accounts.AccountManager;
+import android.annotation.SuppressLint;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -55,6 +56,7 @@ final class RevivalSetup {
     }
 
     /** 注册同步账号并打开 settings 授权下的自动同步（幂等） */
+    @SuppressLint("MissingPermission")
     static void ensureSync(Context ctx) {
         if (ctx == null || !isUserUnlocked(ctx)) return;
         if (!supportsKeepAlive()) {
@@ -121,6 +123,7 @@ final class RevivalSetup {
     }
 
     /** 清理本应用注册的同步账号（仅旧系统关闭保活时调用） */
+    @SuppressLint("MissingPermission")
     private static void clearSyncAccounts(Context ctx) {
         try {
             AccountManager am = AccountManager.get(ctx);

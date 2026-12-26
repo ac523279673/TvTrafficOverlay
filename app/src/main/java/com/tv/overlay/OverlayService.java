@@ -1814,7 +1814,7 @@ public class OverlayService extends Service {
         int maxY = Math.max(0, screenHeight() - h);
         int originX = 0;
         int originY = 0;
-        if (container != null && container.isLaidOut()) {
+        if (isLaidOutCompat(container)) {
             int[] loc = new int[2];
             container.getLocationOnScreen(loc);
             originX = loc[0] - lp.x;
@@ -2290,6 +2290,22 @@ public class OverlayService extends Service {
             // 极少数 ROM 对通知有限制；服务若是被 startForegroundService 拉起的，
             // 没有成功 startForeground 会被系统判为超时并崩溃，干脆自己停掉，靠重试逻辑再拉
             stopSelf();
+        }
+    }
+
+    /** View.isLaidOut 是 API 19 才有的，Android 4.0~4.3 用宽高判断。 */
+    private static boolean isLaidOutCompat(View v) {
+        if (v == null) return false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            return Api19.isLaidOut(v);
+        }
+        return v.getWidth() > 0 && v.getHeight() > 0;
+    }
+
+    @android.annotation.TargetApi(Build.VERSION_CODES.KITKAT)
+    private static final class Api19 {
+        static boolean isLaidOut(View v) {
+            return v.isLaidOut();
         }
     }
 }

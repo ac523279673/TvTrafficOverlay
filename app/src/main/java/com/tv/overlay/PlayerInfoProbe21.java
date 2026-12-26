@@ -45,7 +45,9 @@ final class PlayerInfoProbe21 {
                             && state != PlaybackState.STATE_BUFFERING) {
                         continue;
                     }
-                    Bundle extras = merge(ps.getExtras(), c.getExtras());
+                    Bundle stateExtras = Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1
+                            ? Api22.playbackExtras(ps) : null;
+                    Bundle extras = merge(stateExtras, c.getExtras());
                     if (extras == null) continue;
                     if (!PlayerInfo.readPlaying(extras, true)) continue;
                     PlayerInfo.Result r = PlayerInfo.parse(extras);
@@ -67,5 +69,13 @@ final class PlayerInfoProbe21 {
         Bundle b = new Bundle(stateExtras);
         b.putAll(sessionExtras);
         return b;
+    }
+
+    /** PlaybackState.getExtras 是 Android 5.1（API 22）才有的，5.0 只读会话级 extras。 */
+    @TargetApi(Build.VERSION_CODES.LOLLIPOP_MR1)
+    private static final class Api22 {
+        static Bundle playbackExtras(PlaybackState ps) {
+            return ps.getExtras();
+        }
     }
 }
