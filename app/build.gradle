@@ -1,7 +1,5 @@
 apply plugin: 'com.android.application'
 
-def android4Build = project.findProperty("android4Build") == "true"
-
 android {
     namespace 'com.tv.overlay'
     compileSdk 34
@@ -11,8 +9,7 @@ android {
         minSdk 14
         targetSdk 33
         versionCode 1
-        // 安卓 4–5.1 兼容包：./gradlew assembleDebug -Pandroid4Build=true
-        versionName android4Build ? "2.0-android4" : "2.0"
+        versionName "2.0"
     }
 
     buildTypes {
