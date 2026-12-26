@@ -1,0 +1,33 @@
+name: Apply TVOverlay 2.0.1 source update
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/apply-201-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Apply source archive
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 2 -o /tmp/tv201.zip "https://aka.doubaocdn.com/s/ejSPkPycOe"
+          echo "9139ab496d607fdbb5609f8c69027a6a05b8e2c5bd1478ce7edd8d58176e2a8d  /tmp/tv201.zip" | sha256sum -c -
+          unzip -o /tmp/tv201.zip -d .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md README.en.md app/build.gradle app/src/main/java/com/tv/overlay/AppUsageActivity.java app/src/main/java/com/tv/overlay/DisplayProbe.java app/src/main/java/com/tv/overlay/Fmt.java app/src/main/java/com/tv/overlay/MainActivity.java app/src/main/java/com/tv/overlay/OverlayService.java app/src/main/java/com/tv/overlay/Prefs.java app/src/main/java/com/tv/overlay/ScreenInfoSampler.java app/src/main/res/layout/activity_main.xml app/src/main/res/values-zh/strings.xml app/src/main/res/values/strings.xml
+          git rm .github/workflows/apply-201-source.yml
+          git commit -m "release: TVOverlay 2.0.1 source updates"
+          git push origin HEAD:main
