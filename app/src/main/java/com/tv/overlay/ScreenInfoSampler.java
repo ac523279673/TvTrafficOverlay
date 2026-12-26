@@ -38,6 +38,8 @@ final class ScreenInfoSampler {
     /** 实际类型是 SystemCaptureProbe，Shizuku 相关类只在 API 24+ 路径里用到 */
     private SystemCaptureProbe systemProbe;
     private RootCaptureProbe rootProbe;
+    /** 最近一次实时采样得到的原始快照，供设置页按当前开关重新拼装预览 */
+    private Snapshot lastSnapshot;
 
     ScreenInfoSampler(Context ctx) {
         this.ctx = ctx.getApplicationContext();
@@ -104,6 +106,7 @@ final class ScreenInfoSampler {
 
     /** 结构化排版数据：三行分组，每项带独立标签与数值，供悬浮窗分层绘制 */
     SpecsData sampleData(long totalDownBytesPerSec) {
+        lastSnapshot = null;
         if (!prefs.showSpecs()) return new SpecsData();
         boolean rootRoute = prefs.rootMode();
         boolean sysRoute = Build.VERSION.SDK_INT >= 24 && (prefs.systemCapture() || prefs.rootMode());
@@ -134,7 +137,7 @@ final class ScreenInfoSampler {
             s.width = sys.width;
             s.height = sys.height;
             s.rateLabel = DisplayProbe.refreshLabel(sys.refreshRate);
-            return buildSpecs(s);
+            return remember(s);
         }
 
         // 1) 播放器主动上报：模式/分辨率/解码器改用系统实际值，播放器只提供码率/帧率/位深/像素格式
@@ -152,7 +155,7 @@ final class ScreenInfoSampler {
             PlayerInfo.Result merged = pb.build();
             if (hasRoot) merged = fillMissingFromRoot(merged, root);
             if (hasSys) merged = fillMissingFromSystem(merged, sys);
-            return buildSpecs(fromPlayer(ctx.getString(R.string.specs_source_player), merged));
+            return remember(fromPlayer(ctx.getString(R.string.specs_source_player), merged));
         }
 
         // 2) root 路线：实际画面取 SurfaceFlinger；码率取 root 直读的视频轨/音频轨/整体码率
@@ -166,7 +169,7 @@ final class ScreenInfoSampler {
             r = fillMissingScalarsFromSystem(r, sys);
             String src = rootBitrate ? ctx.getString(R.string.specs_source_direct)
                     : ctx.getString(R.string.specs_source_system);
-            return buildSpecs(fromPlayer(src, r));
+            return remember(fromPlayer(src, r));
         }
 
         // 2b) root 路线但 SurfaceFlinger 首次采样/暂停采样时：只显示 root 读到的参数
@@ -175,7 +178,7 @@ final class ScreenInfoSampler {
             boolean rootBitrate = applyRoot(b, root);
             String src = rootBitrate ? ctx.getString(R.string.specs_source_direct)
                     : ctx.getString(R.string.specs_source_system);
-            return buildSpecs(fromPlayer(src, b.build()));
+            return remember(fromPlayer(src, b.build()));
         }
 
         // 3) Shizuku SurfaceFlinger 系统 dump：码率取 media.metrics 中播放器主动上报值，没上报显示 --
@@ -189,7 +192,7 @@ final class ScreenInfoSampler {
             b.pixelFormat(sys.pixelFormat);
             b.videoBitrate(sys.videoBitrateBps);
             b.audioBitrate(sys.audioBitrateBps);
-            return buildSpecs(fromPlayer(ctx.getString(R.string.specs_source_system), b.build()));
+            return remember(fromPlayer(ctx.getString(R.string.specs_source_system), b.build()));
         }
 
         // 4) 没有任何实际画面数据时，不拿 HDR 能力列表或手机主屏规格冒充当前画面；
@@ -203,7 +206,17 @@ final class ScreenInfoSampler {
         s.width = d.width;
         s.height = d.height;
         s.rateLabel = DisplayProbe.refreshLabel(d.refreshRate);
-        return buildSpecs(s);
+        return remember(s);
+    }
+
+    private SpecsData remember(Snapshot s) {
+        lastSnapshot = s;
+        return buildSpecs(ctx, prefs, s);
+    }
+
+    /** 最近一次采样得到的原始画面快照；没有采样或未开启时返回 null */
+    Snapshot lastSnapshot() {
+        return lastSnapshot;
     }
 
     /** 独立的画面信息数据模型：各参数可单独显示/隐藏，三条码率互不混淆 */
@@ -312,8 +325,13 @@ final class ScreenInfoSampler {
 
     /** 按「悬浮窗设置」里的逐项开关拼装画面信息：基础参数、三条码率、编码参数各占一行 */
     SpecsData buildSpecs(Snapshot s) {
+        return buildSpecs(ctx, prefs, s);
+    }
+
+    /** 按当前字段开关把原始快照拼装成三行；设置页预览也走同一路径，保证与悬浮窗一致 */
+    static SpecsData buildSpecs(Context ctx, Prefs prefs, Snapshot s) {
         SpecsData data = new SpecsData();
-        if (s == null) return data;
+        if (s == null || !prefs.showSpecs()) return data;
         boolean hideEmpty = prefs.specsHideEmpty();
         boolean valuesOnly = prefs.specsValuesOnly();
 
@@ -358,17 +376,23 @@ final class ScreenInfoSampler {
         }
         if (prefs.showSpecField(Prefs.SPEC_FIELD_DEPTH)) {
             addMaybe(data.line3, ctx.getString(R.string.spec_lbl_depth),
-                    s.bitDepth > 0 ? s.bitDepth + "bit" : null, valuesOnly, hideEmpty);
+                    s.bitDepth > 0 ? s.bitDepth + " bit" : null, valuesOnly, hideEmpty);
         }
         if (prefs.showSpecField(Prefs.SPEC_FIELD_PIXEL_FORMAT)) {
             addMaybe(data.line3, ctx.getString(R.string.spec_lbl_pixfmt),
-                    nonEmpty(s.pixelFormat) ? s.pixelFormat : null, valuesOnly, hideEmpty);
+                    pixelFormatLabel(s.pixelFormat), valuesOnly, hideEmpty);
         }
         return data;
     }
 
     private static String bitrateLabel(long bps) {
-        return bps > 0L ? Fmt.bitrateBps(bps) : "--";
+        return bps > 0L ? Fmt.bitrateForOverlay(bps) : "--";
+    }
+
+    /** 像素格式统一大写显示，例如 yuv420p -> YUV420P */
+    private static String pixelFormatLabel(String raw) {
+        if (!nonEmpty(raw)) return null;
+        return raw.trim().toUpperCase(Locale.US);
     }
 
     /** 有数值就显示；无数据时按开关隐藏，关闭隐藏时保留 -- 占位 */
@@ -482,11 +506,11 @@ final class ScreenInfoSampler {
         if (!(fps > 0f) || Float.isNaN(fps) || Float.isInfinite(fps)) return "";
         double v = Math.round(fps * 1000.0) / 1000.0;
         int nearest = (int) Math.round(v);
-        if (Math.abs(v - nearest) < 0.0005) return nearest + "fps";
+        if (Math.abs(v - nearest) < 0.0005) return nearest + " fps";
         String s = String.format(Locale.US, "%.3f", v);
         while (s.endsWith("0")) s = s.substring(0, s.length() - 1);
         if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
-        return s + "fps";
+        return s + " fps";
     }
 
     private static String join(List<String> parts) {

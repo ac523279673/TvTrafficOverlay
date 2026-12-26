@@ -238,7 +238,7 @@ public final class Prefs {
                 .apply();
     }
 
-    /** 智能排版（旧版合并悬浮窗样式）当前吸附的角落；-1 表示未启用或已手动拆开 */
+    /** 默认排版（默认合并悬浮窗样式）当前吸附的角落；-1 表示未启用或已手动拆开 */
     public int stackCorner() {
         int v = sp.getInt("stack_corner", -1);
         if (v < 0 || v > 3) return -1;

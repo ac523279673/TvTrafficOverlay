@@ -154,15 +154,15 @@ final class DisplayProbe {
         sb.append(name);
     }
 
-    /** 59.94 -> "59.94Hz"，23.976 -> "23.976Hz"，60.0 -> "60Hz"；取不到返回空串 */
+    /** 59.94 -> "59.94 Hz"，23.976 -> "23.976 Hz"，60.0 -> "60 Hz"；取不到返回空串 */
     static String refreshLabel(float rr) {
         if (rr <= 0f || Float.isNaN(rr) || Float.isInfinite(rr)) return "";
         double v = Math.round(rr * 1000.0) / 1000.0;
         int nearest = (int) Math.round(v);
-        if (Math.abs(v - nearest) < 0.0005) return nearest + "Hz";
+        if (Math.abs(v - nearest) < 0.0005) return nearest + " Hz";
         String s = String.format(Locale.US, "%.3f", v);
         while (s.endsWith("0")) s = s.substring(0, s.length() - 1);
         if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
-        return s + "Hz";
+        return s + " Hz";
     }
 }

@@ -10,12 +10,14 @@
     <string name="section_permissions">权限状态</string>
     <string name="perm_overlay_checking">悬浮窗权限：检测中…</string>
     <string name="perm_usage_checking">应用流量统计权限：检测中…</string>
-    <string name="perm_acc_checking">无障碍服务：检测中…</string>
-    <string name="perm_notify_checking">通知使用权：检测中…</string>
+    <string name="perm_acc_checking">无障碍 检测中…</string>
+    <string name="perm_notify_checking">保活 检测中…</string>
     <string name="perm_overlay_fmt">悬浮窗权限：%1$s</string>
     <string name="perm_usage_fmt">应用流量统计权限：%1$s</string>
     <string name="perm_acc_fmt">无障碍服务：%1$s</string>
     <string name="perm_notify_fmt">通知使用权（保活）：%1$s</string>
+    <string name="perm_acc_pill_fmt">无障碍 %1$s</string>
+    <string name="perm_notify_pill_fmt">保活 %1$s</string>
     <string name="version_line_fmt">当前版本：%1$s</string>
     <string name="perm_overlay_accessibility">悬浮窗权限：由无障碍服务提供</string>
     <string name="status_granted">已授权</string>
@@ -77,7 +79,8 @@
     <string name="btn_spec_values_only_off">只显示数值：关</string>
     <string name="btn_specs_size_minus">画面字号 -</string>
     <string name="btn_specs_size_plus">画面字号 +</string>
-    <string name="btn_specs_layout">智能排版</string>
+    <string name="btn_specs_layout">默认排版</string>
+    <string name="specs_preview_empty">暂无画面数据</string>
     <string name="spec_lbl_source">来源</string>
     <string name="spec_lbl_mode">画面模式</string>
     <string name="spec_lbl_res">分辨率</string>
@@ -90,7 +93,7 @@
     <string name="spec_lbl_pixfmt">像素格式</string>
     <string name="spec_toggle_on_fmt">%1$s：开</string>
     <string name="spec_toggle_off_fmt">%1$s：关</string>
-    <string name="specs_desc">画面信息单独放在一个悬浮窗里，位置可以拖动；默认在右下角。点「智能排版」会还原旧版合在一起时的排版：流量在上、画面信息在下，两窗水平居中对齐；主窗在自由位置时会默认排到右下角。内容分三行：第一行是来源、实际画面模式（DV、HDR10+、HDR10、HLG、SDR）、分辨率和帧率；第二行是总码率、视频码率、音频码率；第三行是解码器、位深和像素格式。每项都能在「样式与画面」分页里单独开关，字号和颜色也在设置页单独调整，不跟流量文字共用。打开「只显示数值」后，码率和编码参数两行会去掉名称，只留数值。不开启 Shizuku 或 root 也能打开，此时显示当前 HDMI/显示输出的模式、分辨率和刷新率；Shizuku 或 root 可进一步读取实际画面（SurfaceFlinger）的模式、分辨率和解码器，不看播放器自己上报的模式。用 root 时直接读取播放器当前视频轨和音频轨的信息，总码率是两轨相加；本地文件按文件大小 × 8 ÷ 时长计算。取不到数据就显示 --，不会拿整机或应用网速来估。全程不操作界面，也不读屏。</string>
+    <string name="specs_desc">画面信息单独放在一个悬浮窗里，位置可以拖动；默认在右下角。点「默认排版」会按默认合并样式排到右下角：流量在上、画面信息在下，两窗以共同中心线水平居中对齐；窗口宽度或内容变化时会自动重排，保持居中。内容分三行：第一行是来源、实际画面模式（DV、HDR10+、HDR10、HLG、SDR）、分辨率和帧率；第二行是总码率、视频码率、音频码率；第三行是解码器、位深和像素格式。每项都能在「样式与画面」分页里单独开关，字号和颜色也在设置页单独调整，不跟流量文字共用。打开「只显示数值」后，码率和编码参数两行会去掉名称，只留数值。不开启 Shizuku 或 root 也能打开，此时显示当前 HDMI/显示输出的模式、分辨率和刷新率；Shizuku 或 root 可进一步读取实际画面（SurfaceFlinger）的模式、分辨率和解码器，不看播放器自己上报的模式。用 root 时直接读取播放器当前视频轨和音频轨的信息，总码率是两轨相加；本地文件按文件大小 × 8 ÷ 时长计算。取不到数据就显示 --，不会拿整机或应用网速来估。全程不操作界面，也不读屏。</string>
     <string name="specs_source_player">播放器</string>
     <string name="specs_source_realtime">实时</string>
     <string name="specs_source_hdmi">HDMI</string>
@@ -101,14 +104,14 @@
     <string name="label_up">上行</string>
 
     <string name="hint_pos_fmt">当前位置：%1$s，流量字号：%2$dsp，画面字号：%3$dsp</string>
-    <string name="hint_move">用米字键盘控制悬浮窗位置：四个角箭头按钮直接吸附到屏幕对应角落，方向箭头按当前步长微调；点「步长」切换每次移动的距离，点中间的 ◎ 回到屏幕中间。键盘下方的「控制目标」按钮可在流量悬浮窗和画面信息窗之间切换，切换后四角、方向键和 ◎ 都会移动画面信息窗；画面信息窗未开启时点击切换会提示先开启。画面信息也可以单独拖动。「智能排版」会按旧版合并样式重排：流量悬浮窗在上、画面信息窗在下，最大宽度居中对齐并贴住当前角落（主窗在自由位置时默认排到右下角）；点完会先弹确认，确认后才移动。锁定位置后这些移动都会停用，点一下会提示先解锁。</string>
+    <string name="hint_move">用米字键盘控制悬浮窗位置：四个角箭头按钮直接吸附到屏幕对应角落，方向箭头按当前步长微调；点「步长」切换每次移动的距离，点中间的 ◎ 回到屏幕中间。键盘下方的「控制目标」按钮可在流量悬浮窗和画面信息窗之间切换，切换后四角、方向键和 ◎ 都会移动画面信息窗；画面信息窗未开启时点击切换会提示先开启。画面信息也可以单独拖动。「默认排版」会按默认合并样式排到右下角：流量悬浮窗在上、画面信息窗在下，两窗以共同中心线水平居中对齐；窗口宽度或内容变化时会自动重排。点完会先弹确认，确认后才移动。锁定位置后这些移动都会停用，点一下会提示先解锁。</string>
     <string name="hint_no_focus">悬浮窗不抢占遥控器，也不影响其他应用的按键。</string>
     <string name="hint_font">字体：MiSans（小米开源，可免费商用）</string>
-    <string name="hint_specs">画面信息无需 Shizuku 或 root 也能打开：默认显示当前 HDMI/显示输出的模式、分辨率和刷新率，Shizuku 或 root 可用时自动升级为实际画面采集。打开后是独立悬浮窗，可以单独拖动；默认位置在右下角。点「智能排版」会先确认，确认后按旧版合并样式重排：流量在上、画面信息在下，居中对齐；主窗在自由位置时默认排到右下角。内容分三行：第一行是来源、实际画面模式（DV、HDR10+、HDR10、HLG、SDR）、分辨率和帧率；第二行是总码率、视频码率、音频码率；第三行是解码器、位深和像素格式。每一项都能在「悬浮窗设置」里单独开关。画面信息的字号和颜色也在设置页单独调整，不跟流量文字共用。打开「只显示数值」后，码率和编码参数两行不显示名称，只留数值。锁定位置后，两个悬浮窗、米字键盘和智能排版都会停用。
+    <string name="hint_specs">画面信息无需 Shizuku 或 root 也能打开：默认显示当前 HDMI/显示输出的模式、分辨率和刷新率，Shizuku 或 root 可用时自动升级为实际画面采集。打开后是独立悬浮窗，可以单独拖动；默认位置在右下角。点「默认排版」会先确认，确认后按默认合并样式排到右下角：流量在上、画面信息在下，居中对齐；窗口宽度或内容变化时会自动重排。内容分三行：第一行是来源、实际画面模式（DV、HDR10+、HDR10、HLG、SDR）、分辨率和帧率；第二行是总码率、视频码率、音频码率；第三行是解码器、位深和像素格式。每一项都能在「悬浮窗设置」里单独开关。画面信息的字号和颜色也在设置页单独调整，不跟流量文字共用。打开「只显示数值」后，码率和编码参数两行不显示名称，只留数值。锁定位置后，两个悬浮窗、米字键盘和默认排版都会停用。
 开启 Shizuku 或 root 后，画面模式、分辨率和解码器来自 SurfaceFlinger 的当前实际画面，不看播放器自己上报的模式。通过 root 可以直接读取播放器里当前视频轨和音频轨的信息，总码率是两轨相加，适用于红果短剧等 Media3/ExoPlayer 应用；本地文件按文件大小 × 8 ÷ 时长计算。取不到数据时显示 --，不会拿整机或应用网速代替。
 离开视频画面后，只显示 HDMI 或当前屏幕的输出模式和分辨率。整个过程不操作界面，也不读屏。</string>
     <string name="acc_service_desc">在屏幕最上层显示实时网速，并提供无障碍悬浮窗宿主。只监听窗口状态变化以判断飞牛TV 播放页是否在前台；不读取窗口文字、不监听按键、不执行自动化。</string>
-    <string name="hint_accessibility">小米电视和澎湃 OS 有一个限制：应用退出前台或待机时，系统会强停开着悬浮窗的应用。到「设置 → 无障碍」打开「电视悬浮窗」后，进入设置页、排行页以及待机前会先临时摘下悬浮窗，离开后约 1.2 秒再自动挂回，避免无障碍服务被系统关掉；从其它应用回桌面时悬浮窗保持显示。\n无障碍服务只负责托管悬浮窗，以及判断飞牛 TV 播放页是否在前台；它不读屏幕文字，也不监听或发送按键。画面信息不开启 Shizuku 或 root 时显示当前显示输出，开启后读取实际画面；其他视频应用由 SurfaceFlinger 的视频层自动识别。\nAndroid 13/14 侧载安装后，如果无障碍开关是灰色或提示「受限设置」，先到「设置 → 应用 → 电视悬浮窗」允许「受限设置」，或在电脑执行：\nadb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow\n澎湃 OS 如果还是会被强停，再执行：\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW default</string>
+    <string name="hint_accessibility">小米电视和澎湃 OS 有一个限制：应用退出前台或待机时，系统会强停开着悬浮窗的应用。到「设置 → 无障碍」打开「电视悬浮窗」后，在设置页、排行页里悬浮窗会临时挂在应用窗口上，仍然可见；离开这些页面后约 1.2 秒恢复为无障碍悬浮窗，待机前会先临时摘下悬浮窗，避免无障碍服务被系统关掉；从其它应用回桌面时悬浮窗保持显示。\n无障碍服务只负责托管悬浮窗，以及判断飞牛 TV 播放页是否在前台；它不读屏幕文字，也不监听或发送按键。画面信息不开启 Shizuku 或 root 时显示当前显示输出，开启后读取实际画面；其他视频应用由 SurfaceFlinger 的视频层自动识别。\nAndroid 13/14 侧载安装后，如果无障碍开关是灰色或提示「受限设置」，先到「设置 → 应用 → 电视悬浮窗」允许「受限设置」，或在电脑执行：\nadb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow\n澎湃 OS 如果还是会被强停，再执行：\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW default</string>
     <string name="hint_keepalive">保活：打开「通知使用权」后，进程被系统清掉时，系统会重新拉起应用并恢复悬浮窗。这个权限只用于保活，不读取通知内容。\n再用电脑执行下面两条命令，无障碍服务被移除时会自动写回：\nadb shell cmd notification allow_listener %2$s\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="hint_legacy_no_keepalive">Android 4.0–5.1 不启用小米电视 / 澎湃 OS 保活，授予普通悬浮窗权限即可；开机自启仍然可用。</string>
 
@@ -122,9 +125,9 @@
     <string name="toast_locked_on">位置已锁定，方向键和拖动已停用</string>
     <string name="toast_locked_off">位置已解锁</string>
     <string name="specs_layout_confirm_title">确认重新排版？</string>
-    <string name="specs_layout_confirm_msg">会把两个悬浮窗按旧版合并样式重排：流量悬浮窗在上、画面信息在下，最大宽度居中对齐并贴住当前角落；主窗在自由位置时默认排到右下角。</string>
+    <string name="specs_layout_confirm_msg">会把两个悬浮窗按默认合并样式排到右下角：流量悬浮窗在上、画面信息在下，两窗以共同中心线水平居中对齐；窗口宽度或内容变化时会自动重排。</string>
     <string name="specs_layout_confirm_ok">重新排版</string>
-    <string name="toast_specs_layout_off">请先打开画面信息悬浮窗，再点智能排版</string>
+    <string name="toast_specs_layout_off">请先打开画面信息悬浮窗，再点默认排版</string>
     <string name="toast_specs_layout_done">已排版</string>
     <string name="toast_need_usage">请先授予「应用流量统计」权限</string>
     <string name="toast_missing_overlay_perm">缺少悬浮窗权限，请先授予（小米电视可改用无障碍服务）</string>
@@ -297,7 +300,7 @@
     <string name="section_lock">位置锁定</string>
     <string name="section_layout_actions">排版与工具</string>
     <string name="layout_hint">四角吸附 · 方向键按步长微调</string>
-    <string name="smart_layout_hint">旧版合并样式：流量在上、画面信息在下，居中对齐；默认右下角</string>
+    <string name="smart_layout_hint">默认合并样式：流量在上、画面信息在下，右下角居中对齐</string>
     <string name="style_hint">流量窗样式可以单独调整，不影响画面信息窗</string>
     <string name="specs_fields_label">显示项目</string>
     <string name="section_keepalive">自动启动</string>
@@ -319,7 +322,7 @@
     <string name="deck_page_sub_perms_legacy">授予必要权限，开机后自动恢复悬浮窗</string>
     <string name="deck_page_eyebrow_layout">02 / POSITION &amp; LAYOUT</string>
     <string name="deck_page_title_layout">布局</string>
-    <string name="deck_page_sub_layout">用遥控器微调两个悬浮窗，或一键还原旧版合并排版。</string>
+    <string name="deck_page_sub_layout">用遥控器微调两个悬浮窗，或一键应用默认合并样式。</string>
     <string name="deck_page_eyebrow_style">03 / STYLE &amp; TELEMETRY</string>
     <string name="deck_page_title_style">样式与画面</string>
     <string name="deck_page_sub_style">分别调整流量窗和信息窗的字号、颜色、背景与显示字段。</string>
@@ -333,6 +336,8 @@
     <string name="deck_perm_overlay_desc">在其他应用上层显示流量悬浮窗</string>
     <string name="deck_perm_usage_title">流量统计权限</string>
     <string name="deck_perm_usage_desc">读取应用流量排行与实时速率</string>
+    <string name="deck_perm_guard_title">无障碍与保活</string>
+    <string name="deck_perm_guard_desc">守护后台服务；小米澎湃OS 通过通知监听补拉保活</string>
     <string name="deck_perm_acc_title">无障碍服务</string>
     <string name="deck_perm_acc_desc">守护后台服务，避免被系统清理</string>
     <string name="deck_perm_notify_title">小米澎湃OS保活</string>
@@ -356,21 +361,21 @@
     <string name="deck_flow_sample_tag">LIVE SAMPLE / ADAPTIVE</string>
     <string name="deck_specs_preview_sub">实际画面模式 · 分辨率 · 帧率 · 码率 · 编码</string>
     <string name="deck_specs_sample_tag">LIVE SAMPLE / SHIZUKU</string>
-    <string name="deck_specs_sample_1">系统 · SDR · 自适应分辨率 · 60Hz</string>
+    <string name="deck_specs_sample_1">系统 · SDR · 自适应分辨率 · 60 Hz</string>
     <string name="deck_specs_sample_2">4.8 Mbps · 4.5 Mbps · 0.3 Mbps</string>
-    <string name="deck_specs_sample_3">HEVC · 10 bit · P010</string>
+    <string name="deck_specs_sample_3">HEVC · 8 bit · YUV420P</string>
     <string name="deck_color_title">文字颜色</string>
-    <string name="deck_lock_sub">锁定后米字键盘与智能排版停用</string>
+    <string name="deck_lock_sub">锁定后米字键盘与默认排版停用</string>
     <string name="deck_values_sub">隐藏字段名称</string>
     <string name="deck_hide_empty_sub">不显示 -- 占位</string>
     <string name="deck_specs_items_tag">10 ITEMS</string>
     <string name="deck_specs_hint">每项均可单独开关；画面信息字号与颜色独立于流量文字。</string>
     <string name="deck_tools_title">排版与工具</string>
     <string name="deck_tools_tag">ARRANGE / UTILS</string>
-    <string name="deck_smart_preview_title">智能排版示意</string>
-    <string name="deck_smart_preview_sub">旧版合并样式 · 两窗联动</string>
+    <string name="deck_smart_preview_title">默认排版示意</string>
+    <string name="deck_smart_preview_sub">默认合并样式 · 两窗联动</string>
     <string name="deck_smart_preview_footer">居中于最大宽度</string>
-    <string name="deck_smart_preview_badge">旧版合并样式</string>
+    <string name="deck_smart_preview_badge">默认合并样式</string>
     <string name="deck_about_sub">GitHub Releases 更新通道</string>
     <string name="deck_about_tag">RELEASES</string>
     <string name="deck_changes_title">LATEST CHANGES</string>

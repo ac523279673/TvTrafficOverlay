@@ -684,7 +684,7 @@
                     android:layout_height="match_parent"
                     android:orientation="vertical">
 
-                    <!-- 四张权限卡 -->
+                    <!-- 三张权限卡：前两张为独立权限，第三张合并无障碍与保活 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="139dp"
@@ -844,12 +844,11 @@
                                 android:text="@string/btn_grant_usage" />
                         </LinearLayout>
 
-                        <!-- 无障碍服务 -->
+                        <!-- 无障碍服务 + 小米澎湃OS保活（合并卡） -->
                         <LinearLayout
-                            android:id="@+id/row_accessibility"
+                            android:id="@+id/row_guard"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
-                            android:layout_marginRight="9dp"
                             android:layout_weight="1"
                             android:background="@drawable/deck_bg_card"
                             android:orientation="vertical"
@@ -887,74 +886,12 @@
                                     android:text="@string/perm_acc_checking"
                                     android:textColor="#FFB8C0CC"
                                     android:textSize="7sp" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="7dp"
-                                android:singleLine="true"
-                                android:text="@string/deck_perm_acc_title"
-                                android:textColor="@color/deck_text"
-                                android:textSize="11.5sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="3dp"
-                                android:lineSpacingExtra="1dp"
-                                android:maxLines="2"
-                                android:text="@string/deck_perm_acc_desc"
-                                android:textColor="@color/deck_text3"
-                                android:textSize="7.5sp" />
-
-                            <View
-                                android:layout_width="match_parent"
-                                android:layout_height="0dp"
-                                android:layout_weight="1" />
-
-                            <Button
-                                android:id="@+id/btn_grant_accessibility"
-                                style="@style/DeckPermButton"
-                                android:layout_width="match_parent"
-                                android:layout_height="21dp"
-                                android:text="@string/btn_grant_accessibility" />
-                        </LinearLayout>
-
-                        <!-- 通知使用权 -->
-                        <LinearLayout
-                            android:id="@+id/row_notify"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:background="@drawable/deck_bg_card"
-                            android:orientation="vertical"
-                            android:padding="9dp">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="22dp"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <FrameLayout
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:background="@drawable/deck_bg_iconbox_mint">
-
-                                    <View
-                                        android:layout_width="5dp"
-                                        android:layout_height="5dp"
-                                        android:layout_gravity="center"
-                                        android:background="@drawable/deck_dot_mint" />
-                                </FrameLayout>
 
                                 <TextView
                                     android:id="@+id/tv_perm_notify"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginLeft="5dp"
+                                    android:layout_marginLeft="4dp"
                                     android:background="@drawable/deck_bg_pill_neutral"
                                     android:paddingLeft="6dp"
                                     android:paddingTop="2dp"
@@ -971,7 +908,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="7dp"
                                 android:singleLine="true"
-                                android:text="@string/deck_perm_notify_title"
+                                android:text="@string/deck_perm_guard_title"
                                 android:textColor="@color/deck_text"
                                 android:textSize="11.5sp"
                                 android:textStyle="bold" />
@@ -982,7 +919,7 @@
                                 android:layout_marginTop="3dp"
                                 android:lineSpacingExtra="1dp"
                                 android:maxLines="2"
-                                android:text="@string/deck_perm_notify_desc"
+                                android:text="@string/deck_perm_guard_desc"
                                 android:textColor="@color/deck_text3"
                                 android:textSize="7.5sp" />
 
@@ -991,13 +928,34 @@
                                 android:layout_height="0dp"
                                 android:layout_weight="1" />
 
-                            <Button
-                                android:id="@+id/btn_grant_notify"
-                                style="@style/DeckPermButton"
+                            <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="21dp"
-                                android:text="@string/btn_grant_notify" />
+                                android:orientation="horizontal">
+
+                                <Button
+                                    android:id="@+id/btn_grant_accessibility"
+                                    style="@style/DeckPermButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginRight="5dp"
+                                    android:layout_weight="1"
+                                    android:paddingLeft="2dp"
+                                    android:paddingRight="2dp"
+                                    android:text="@string/btn_grant_accessibility" />
+
+                                <Button
+                                    android:id="@+id/btn_grant_notify"
+                                    style="@style/DeckPermButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:paddingLeft="2dp"
+                                    android:paddingRight="2dp"
+                                    android:text="@string/btn_grant_notify" />
+                            </LinearLayout>
                         </LinearLayout>
+
                     </LinearLayout>
 
                     <!-- 自动启动 + 画面信息读取路径 -->
@@ -1689,7 +1647,7 @@
                             android:textSize="7.2sp" />
                     </LinearLayout>
 
-                    <!-- 右：锁定 / 排版与工具 / 智能排版示意 -->
+                    <!-- 右：锁定 / 排版与工具 / 默认排版示意 -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -1841,7 +1799,7 @@
                                 android:text="@string/btn_usage" />
                         </LinearLayout>
 
-                        <!-- 智能排版示意 -->
+                        <!-- 默认排版示意 -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
@@ -1909,11 +1867,11 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="bottom|right"
                                     android:layout_margin="8dp"
-                                    android:gravity="right"
+                                    android:gravity="center_horizontal"
                                     android:orientation="vertical">
 
                                     <TextView
-                                        android:layout_width="88dp"
+                                        android:layout_width="64dp"
                                         android:layout_height="20dp"
                                         android:background="@drawable/deck_bg_stage_target_orange"
                                         android:gravity="center"
@@ -2088,7 +2046,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:singleLine="true"
-                                    android:text="↑ 2.3MB/s"
+                                    android:text=""
                                     android:textColor="@color/deck_amber"
                                     android:textSize="12sp"
                                     android:textStyle="bold" />
@@ -2099,7 +2057,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginLeft="9dp"
                                     android:singleLine="true"
-                                    android:text="↓ 8.7KB/s"
+                                    android:text=""
                                     android:textColor="@color/deck_sky"
                                     android:textSize="12sp"
                                     android:textStyle="bold" />
@@ -2350,6 +2308,7 @@
                                 android:layout_gravity="bottom|right"
                                 android:layout_margin="9dp"
                                 android:background="@drawable/deck_bg_stage_box"
+                                android:gravity="center_horizontal"
                                 android:orientation="vertical"
                                 android:padding="7dp">
 
@@ -2357,9 +2316,9 @@
                                     android:id="@+id/tv_specs_preview_1"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:gravity="right"
+                                    android:gravity="center"
                                     android:singleLine="true"
-                                    android:text="@string/deck_specs_sample_1"
+                                    android:text=""
                                     android:textColor="@color/deck_sky"
                                     android:textSize="8sp"
                                     android:textStyle="bold" />
@@ -2369,9 +2328,9 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:gravity="right"
+                                    android:gravity="center"
                                     android:singleLine="true"
-                                    android:text="@string/deck_specs_sample_2"
+                                    android:text=""
                                     android:textColor="@color/deck_sky"
                                     android:textSize="8sp"
                                     android:textStyle="bold" />
@@ -2381,9 +2340,9 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:gravity="right"
+                                    android:gravity="center"
                                     android:singleLine="true"
-                                    android:text="@string/deck_specs_sample_3"
+                                    android:text=""
                                     android:textColor="@color/deck_sky"
                                     android:textSize="8sp" />
                             </LinearLayout>

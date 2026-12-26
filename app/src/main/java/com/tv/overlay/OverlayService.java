@@ -22,6 +22,7 @@ import android.text.TextUtils;
 import android.text.style.AbsoluteSizeSpan;
 import android.text.style.ForegroundColorSpan;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Display;
 import android.view.Gravity;
@@ -78,17 +79,21 @@ public class OverlayService extends Service {
     /**
      * 小米电视（澎湃OS）的 MitvWindowManager 只要在回桌面/待机时发现某个应用还持有系统窗口
      * （包括 TYPE_ACCESSIBILITY_OVERLAY），就会直接强停该应用，系统随即把它的无障碍服务从启用列表里删掉。
-     * 因此这些时机必须先拆掉窗口、避开系统检查，稍后再挂回：
-     *  - 本应用自己的设置页 / 流量排行页在前台时（离开时留一段宽限期）；
-     *  - 屏幕关闭 / 待机时。
+     * 因此在屏幕关闭 / 待机时必须先拆掉窗口、避开系统检查，稍后再挂回。
      * 这些状态只影响窗口显隐，不停止前台服务和无障碍绑定，所以无障碍服务不会被系统移除。
+     * 设置页 / 排行页不再摘窗，方便边调设置边看悬浮窗效果。
      */
     private static final long UI_LEAVE_GRACE_MS = 1200L;
     private static final long SCREEN_ON_GRACE_MS = 450L;
     private static final Handler sSuppressHandler = new Handler(Looper.getMainLooper());
-    private static int sUiStartedCount = 0;
     private static boolean sScreenOffHold = false;
     private static long sSuppressGraceUntil = 0L;
+
+    /** 设置页 / 排行页在前台时，把悬浮窗临时挂到 Activity 自己的子窗口层（TYPE_APPLICATION_PANEL）。
+     *  这种窗口属于普通应用窗口而不是系统悬浮窗，既能保持可见、可拖动，又不会在返回桌面时
+     *  触发小米电视 MitvWindowManager 的「持有系统窗口就强停」逻辑。 */
+    private static WindowManager sUiHostWm;
+    private static IBinder sUiHostToken;
 
     private static final Runnable sRestoreAfterSuppressTask = new Runnable() {
         @Override
@@ -98,8 +103,54 @@ public class OverlayService extends Service {
         }
     };
 
+    private static boolean hasUiHost() {
+        return sUiHostWm != null && sUiHostToken != null && sUiHostToken.isBinderAlive();
+    }
+
+    /** 设置页 / 排行页进入前台：将实际悬浮窗切到 Activity 子窗口宿主，保持可见 */
+    static void attachUiHost(Context ctx, WindowManager hostWm, IBinder token) {
+        if (hostWm == null || token == null) return;
+        sUiHostWm = hostWm;
+        sUiHostToken = token;
+        sSuppressHandler.removeCallbacks(sRestoreAfterSuppressTask);
+        sSuppressGraceUntil = 0L;
+        OverlayService s = sInstance;
+        if (s != null) {
+            if (s.prefs == null || !s.prefs.anyOverlayEnabled()) return;
+            if (s.running) {
+                if (isWindowSuppressed()) return;
+                if (s.usingUiHost && s.hostWm == hostWm && s.hostToken == token) return;
+                s.rebuildOverlay();
+                Log.d("TVOverlay", "attachUiHost rebuild as panel");
+                return;
+            }
+            // 失败后处于退避重试中：取消等待，交给 start 意图立即以子窗口宿主重试
+            s.handler.removeCallbacks(s.startOverlayTask);
+            s.startPending = false;
+            s.retryCount = 0;
+            s.permissionGraceRetries = 0;
+        } else if (ctx == null
+                || !new Prefs(ctx.getApplicationContext()).anyOverlayEnabled()) {
+            return;
+        }
+        // 服务不在或尚未运行时也能直接以 Activity 子窗口恢复，不依赖系统悬浮窗权限
+        if (ctx != null) start(ctx);
+    }
+
+    /** 设置页 / 排行页离开前台：清掉 Activity 宿主并按原逻辑摘窗过渡，延迟挂回系统悬浮窗 */
+    static void detachUiHost() {
+        sUiHostWm = null;
+        sUiHostToken = null;
+        OverlayService s = sInstance;
+        if (s == null || !s.running) return;
+        sSuppressHandler.removeCallbacks(sRestoreAfterSuppressTask);
+        detachForSuppressionNow();
+        scheduleSuppressRestore(UI_LEAVE_GRACE_MS);
+        Log.d("TVOverlay", "detachUiHost restore after grace");
+    }
+
     static boolean isWindowSuppressed() {
-        return sUiStartedCount > 0 || sScreenOffHold
+        return sScreenOffHold
                 || SystemClock.uptimeMillis() < sSuppressGraceUntil;
     }
 
@@ -107,23 +158,6 @@ public class OverlayService extends Service {
         sSuppressGraceUntil = SystemClock.uptimeMillis() + Math.max(0L, delayMs);
         sSuppressHandler.removeCallbacks(sRestoreAfterSuppressTask);
         sSuppressHandler.postDelayed(sRestoreAfterSuppressTask, Math.max(0L, delayMs));
-    }
-
-    /** 设置页/排行页进入前台：立即摘掉实际悬浮窗，保持无障碍服务绑定 */
-    static void onUiStarted(Context ctx) {
-        if (ctx == null) return;
-        sUiStartedCount++;
-        sSuppressHandler.removeCallbacks(sRestoreAfterSuppressTask);
-        detachForSuppressionNow();
-    }
-
-    /** 设置页/排行页离开前台：留 1.2 秒过渡宽限期，避免系统在切换动画里看到悬浮窗 */
-    static void onUiStopped(Context ctx) {
-        if (ctx == null) return;
-        if (sUiStartedCount > 0) sUiStartedCount--;
-        if (sUiStartedCount == 0) {
-            scheduleSuppressRestore(UI_LEAVE_GRACE_MS);
-        }
     }
 
     static void onScreenOffForSuppress() {
@@ -180,6 +214,9 @@ public class OverlayService extends Service {
     private WindowManager hostWm;
     /** 当前悬浮窗是否挂在无障碍窗口层（TYPE_ACCESSIBILITY_OVERLAY）上 */
     private boolean usingAccessibility = false;
+    /** 当前悬浮窗是否挂在设置页 Activity 的子窗口层（TYPE_APPLICATION_PANEL）上 */
+    private boolean usingUiHost = false;
+    private IBinder hostToken;
     private LinearLayout container;
     private LinearLayout row;
     private WindowManager.LayoutParams lp;
@@ -192,7 +229,6 @@ public class OverlayService extends Service {
     private TextView[] specRows;
     private ScreenInfoSampler.SpecsData lastSpecsData;
     private String lastSpecsKey = "";
-    private boolean specsAlignedRight = true;
     private float specsFreeXR = -1f;
     private float specsFreeYR = -1f;
     private float specsDownRawX, specsDownRawY;
@@ -202,6 +238,13 @@ public class OverlayService extends Service {
     /** 画面信息（HDR / 分辨率 / 码率）随机每秒网速一起刷新；模式切换/播放器广播还会立即触发 */
     private ScreenInfoSampler specsSampler;
     private long lastRxRate = -1L;
+
+    /** 给设置页「样式与画面」实时预览用的最新快照；服务停止时清空 */
+    private static volatile String sLiveUpRate;
+    private static volatile String sLiveDownRate;
+    private static volatile ScreenInfoSampler.SpecsData sLiveSpecsData;
+    private static volatile ScreenInfoSampler.Snapshot sLiveSnapshot;
+    private static volatile Runnable sLivePreviewListener;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final TrafficSampler sampler = new TrafficSampler();
@@ -228,8 +271,15 @@ public class OverlayService extends Service {
     private int lastSpecsTextSize = -1;
     private int lastSpecsColor = 0;
     private boolean lastSpecsShowBg = false;
-    /** 智能排版正在推布局，避免布局回调再次排重排任务 */
+    /** 默认排版正在推布局，避免布局回调再次排重排任务 */
     private boolean stackReflowing = false;
+    /** 流量两列当前锁定的列宽（只扩不缩，字号变化时重置） */
+    private int trafficColW = 0;
+    private static final int CARD_FILL = 0xCC0B111A;
+    private static final int CARD_STROKE = 0x26FFFFFF;
+    private static final int CARD_RADIUS_DP = 12;
+    private static final int CARD_PAD_H_DP = 12;
+    private static final int CARD_PAD_V_DP = 6;
 
     /** 锁定位置时，拖动任一悬浮窗只提示一次解锁，不跟手 */
     private float lockedDownRawX, lockedDownRawY;
@@ -255,6 +305,10 @@ public class OverlayService extends Service {
     /** startOverlayTask 是否已经排在 handler 里等执行 */
     private boolean startPending = false;
     private int retryCount = 0;
+    /** 应用覆盖安装后系统可能延迟恢复无障碍绑定，给权限判定留一小段宽限重试 */
+    private int permissionGraceRetries = 0;
+    private static final int PERMISSION_GRACE_MAX = 6;
+    private static final long PERMISSION_GRACE_DELAY_MS = 2000L;
     /** 已被 WindowManager 摘掉的旧窗口，用于判断是否需要自愈重建 */
     private View detachedView;
 
@@ -267,12 +321,20 @@ public class OverlayService extends Service {
                 stopSelf();
                 return;
             }
-            if (!Compat.canShowOverlay(OverlayService.this)) {
+            if (!Compat.canShowOverlay(OverlayService.this) && !hasUiHost()) {
+                if (!userStart && OverlayAccessibilityService.supportsAccessibilityOverlay()
+                        && prefs.accessibilityUsed()
+                        && permissionGraceRetries < PERMISSION_GRACE_MAX) {
+                    permissionGraceRetries++;
+                    scheduleStart(PERMISSION_GRACE_DELAY_MS);
+                    return;
+                }
                 prefs.setEnabled(false);
                 prefs.setShowSpecs(false);
                 stopSelf();
                 return;
             }
+            permissionGraceRetries = 0;
             if (addOverlay()) {
                 running = true;
                 userStart = false;
@@ -335,7 +397,7 @@ public class OverlayService extends Service {
         }
     };
 
-    /** 智能排版后窗宽高变化（字号、开关项、占位隐藏等）时保持旧版合并窗的贴角排版 */
+    /** 默认排版后窗宽高变化（字号、开关项、占位隐藏等）时保持右下角居中排版 */
     private final Runnable stackReflowTask = new Runnable() {
         @Override
         public void run() {
@@ -354,7 +416,7 @@ public class OverlayService extends Service {
         handler.postDelayed(stackReflowTask, 40L);
     }
 
-    /** 用户手动拖动/微调/换角时退出智能排版联动 */
+    /** 用户手动拖动/微调/换角时退出默认排版联动 */
     private void clearStackMode() {
         if (prefs != null && prefs.stackCorner() >= 0) {
             prefs.setStackCorner(-1);
@@ -407,6 +469,21 @@ public class OverlayService extends Service {
     /** 服务实例是否还在（运行中或正在等待重试） */
     static boolean hasInstance() {
         return sInstance != null;
+    }
+
+    static String liveUpRate() { return sLiveUpRate; }
+    static String liveDownRate() { return sLiveDownRate; }
+    static ScreenInfoSampler.SpecsData liveSpecsData() { return sLiveSpecsData; }
+    static ScreenInfoSampler.Snapshot liveSpecsSnapshot() { return sLiveSnapshot; }
+
+    /** 设置页在前台时注册，悬浮窗每次刷新快照后立即同步主预览，避免两边各自计时错开 */
+    static void setLivePreviewListener(Runnable listener) {
+        sLivePreviewListener = listener;
+    }
+
+    private static void notifyLivePreview() {
+        Runnable listener = sLivePreviewListener;
+        if (listener != null) listener.run();
     }
 
     /**
@@ -560,8 +637,8 @@ public class OverlayService extends Service {
     }
 
     /**
-     * 一键智能排版：把画面信息悬浮窗排到流量悬浮窗正下方，水平居中跟随主窗；
-     * 下方放不下时放到正上方，贴边时收进屏幕内，避免两个窗重叠。
+     * 一键默认排版：按默认合并样式把流量悬浮窗和画面信息悬浮窗排到右下角，
+     * 两窗以共同中心线水平居中对齐；窗口宽度或内容变化时自动重排并保持居中。
      */
     public static boolean smartArrangeSpecs() {
         final OverlayService s = sInstance;
@@ -655,13 +732,6 @@ public class OverlayService extends Service {
             return START_NOT_STICKY;
         }
 
-        if (!Compat.canShowOverlay(this)) {
-            prefs.setEnabled(false);
-            prefs.setShowSpecs(false);
-            stopSelf();
-            return START_NOT_STICKY;
-        }
-
         boolean delayed = intent != null && intent.getBooleanExtra(EXTRA_DELAY, false);
         userStart = intent != null && intent.getBooleanExtra(EXTRA_FROM_USER, false);
         if (!running) {
@@ -721,6 +791,10 @@ public class OverlayService extends Service {
         specRows = null;
         lastSpecsData = null;
         lastSpecsKey = "";
+        sLiveUpRate = null;
+        sLiveDownRate = null;
+        sLiveSpecsData = null;
+        sLiveSnapshot = null;
         hostWm = null;
         usingAccessibility = false;
         super.onDestroy();
@@ -802,6 +876,8 @@ public class OverlayService extends Service {
         lastSpecsKey = "";
         hostWm = null;
         usingAccessibility = false;
+        usingUiHost = false;
+        hostToken = null;
         if (!addOverlay()) {
             // 重建失败：先标记为未运行，再按启动失败处理（开机阶段退避重试，否则回写关闭）
             running = false;
@@ -915,10 +991,21 @@ public class OverlayService extends Service {
 
     private boolean addOverlay() {
         if (isWindowSuppressed()) {
-            // 受抑制（设置页在前台 / HOME 过渡 / 息屏）：服务保持运行，窗口等到抑制结束后重建
+            // 受抑制（离开设置页过渡 / 息屏）：服务保持运行，窗口等到抑制结束后重建
             hostWm = null;
             usingAccessibility = false;
+            usingUiHost = false;
+            hostToken = null;
             return prefs.enabled() || prefs.showSpecs();
+        }
+        // 设置页/排行页在前台：挂到 Activity 的 TYPE_APPLICATION_PANEL 子窗口，避免被小米电视当成系统窗口强停
+        if (hasUiHost()) {
+            if (addOverlayOn(sUiHostWm, WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
+                    false, true, sUiHostToken)) {
+                return true;
+            }
+            sUiHostWm = null;
+            sUiHostToken = null;
         }
         // 无障碍服务在线就用无障碍窗口层：小米电视/澎湃OS 会强停后台持有普通悬浮窗
         // 的应用，但并不动无障碍窗口，而且无障碍层在系统桌面之上。
@@ -926,13 +1013,18 @@ public class OverlayService extends Service {
         boolean accMode = acc != null && OverlayAccessibilityService.supportsAccessibilityOverlay();
         WindowManager target = accMode ? acc.overlayWindowManager() : wm;
         if (target == null) return false;
-
-        hostWm = target;
-        usingAccessibility = accMode;
         int type = accMode
                 ? WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
                 : applicationOverlayType();
+        return addOverlayOn(target, type, accMode, false, null);
+    }
 
+    private boolean addOverlayOn(WindowManager target, int type, boolean accMode,
+                                 boolean uiHost, IBinder token) {
+        hostWm = target;
+        usingAccessibility = accMode;
+        usingUiHost = uiHost;
+        hostToken = token;
         boolean added = false;
         if (prefs.enabled()) {
             added |= addTrafficOverlay(type);
@@ -943,6 +1035,8 @@ public class OverlayService extends Service {
         if (!added) {
             hostWm = null;
             usingAccessibility = false;
+            usingUiHost = false;
+            hostToken = null;
             return false;
         }
         if (container != null) {
@@ -971,13 +1065,14 @@ public class OverlayService extends Service {
 
         tvDown = buildTextView();
         tvUp = buildTextView();
+        trafficColW = 0;
 
         // 上行在左、下行在右
         LinearLayout.LayoutParams upLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         LinearLayout.LayoutParams downLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        downLp.leftMargin = dp(14);
+        downLp.leftMargin = dp(10);
         row.addView(tvUp, upLp);
         row.addView(tvDown, downLp);
 
@@ -1006,7 +1101,14 @@ public class OverlayService extends Service {
                     if (!stackReflowing) scheduleStackReflow();
                     return;
                 }
-                if (prefs.corner() != Prefs.CORNER_FREE) return;
+                boolean sizeChanged = (r - l) != (or - ol) || (b - t) != (ob - ot);
+                if (prefs.corner() != Prefs.CORNER_FREE) {
+                    if (sizeChanged) {
+                        applyPositionParams();
+                        pushLayout();
+                    }
+                    return;
+                }
                 int nx = clampX(lp.x);
                 int ny = clampY(lp.y);
                 if (nx != lp.x || ny != lp.y) {
@@ -1045,6 +1147,7 @@ public class OverlayService extends Service {
         try {
             target.addView(container, lp);
         } catch (Throwable t) {
+            Log.d("TVOverlay", "traffic add failed type=" + type + " uiHost=" + usingUiHost + ": " + t);
             container = null;
             row = null;
             lp = null;
@@ -1087,6 +1190,9 @@ public class OverlayService extends Service {
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
         p.gravity = Gravity.TOP | Gravity.START;
+        if (usingUiHost && hostToken != null) {
+            p.token = hostToken;
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             p.layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
@@ -1107,7 +1213,7 @@ public class OverlayService extends Service {
 
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setGravity(Gravity.END);
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
 
         final TextView[] rows = new TextView[3];
         for (int i = 0; i < rows.length; i++) {
@@ -1117,7 +1223,7 @@ public class OverlayService extends Service {
             LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
-            if (i > 0) rowLp.topMargin = dp(1.5f);
+            if (i > 0) rowLp.topMargin = dp(4);
             if (i == 0) tv.setText(R.string.specs_placeholder);
             else tv.setVisibility(View.GONE);
             c.addView(tv, rowLp);
@@ -1170,7 +1276,6 @@ public class OverlayService extends Service {
         specsContainer = c;
         lastSpecsData = null;
         lastSpecsKey = "";
-        specsAlignedRight = true;
         final boolean firstPlacement = !prefs.hasSpecsPosition();
         specsFreeXR = prefs.specsPosXRatio();
         specsFreeYR = prefs.specsPosYRatio();
@@ -1180,6 +1285,7 @@ public class OverlayService extends Service {
         try {
             target.addView(c, specsLp);
         } catch (Throwable t) {
+            Log.d("TVOverlay", "specs add failed type=" + type + " uiHost=" + usingUiHost + ": " + t);
             specsContainer = null;
             specsLp = null;
             specRows = null;
@@ -1193,7 +1299,7 @@ public class OverlayService extends Service {
                 if (specsContainer == null) return;
                 applySpecsStyle();
                 if (firstPlacement && container != null && lp != null) {
-                    // 首次默认：两个窗一起按旧版合并样式贴到主窗所在角落（默认右下角）；
+                    // 首次默认：两个窗一起按默认合并样式贴到主窗所在角落（默认右下角）；
                     // 主窗处于自由位置时不强行搬动它，画面信息窗保持默认右下角
                     int corner = prefs.corner();
                     if (corner != Prefs.CORNER_FREE) {
@@ -1250,6 +1356,8 @@ public class OverlayService extends Service {
         lastSpecsKey = "";
         hostWm = null;
         usingAccessibility = false;
+        usingUiHost = false;
+        hostToken = null;
     }
 
     private void removeSpecsOverlay() {
@@ -1271,8 +1379,8 @@ public class OverlayService extends Service {
             removeViewNow(w, old);
         }
         if (keepStack && container != null && lp != null) {
-            // 保留智能排版状态：关掉画面信息窗时流量窗先回到自己的角落，
-            // 再次打开画面信息窗后继续按旧版合并排版贴回去。
+            // 保留默认排版状态：关掉画面信息窗时流量窗先回到自己的角落，
+            // 再次打开画面信息窗后继续按默认合并样式排到右下角居中。
             applyPositionParams();
             pushLayout();
         }
@@ -1286,6 +1394,7 @@ public class OverlayService extends Service {
         lp = null;
         tvDown = null;
         tvUp = null;
+        trafficColW = 0;
         if (detachedView == old) {
             detachedView = null;
             handler.removeCallbacks(reattachTask);
@@ -1307,9 +1416,14 @@ public class OverlayService extends Service {
             return;
         }
         if (hostWm == null) return;
-        int type = usingAccessibility
-                ? WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
-                : applicationOverlayType();
+        int type;
+        if (usingUiHost && hostWm != null) {
+            type = WindowManager.LayoutParams.TYPE_APPLICATION_PANEL;
+        } else if (usingAccessibility) {
+            type = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY;
+        } else {
+            type = applicationOverlayType();
+        }
         if (prefs.enabled()) {
             if (container == null) addTrafficOverlay(type);
         } else {
@@ -1326,8 +1440,20 @@ public class OverlayService extends Service {
         if (!running || prefs == null) return;
         syncVisibility();
         syncIfChanged();
-        if (prefs.enabled()) updateRates();
-        if (prefs.showSpecs()) updateSpecs();
+        if (prefs.enabled()) {
+            updateRates();
+        } else if (sLiveUpRate != null || sLiveDownRate != null) {
+            sLiveUpRate = null;
+            sLiveDownRate = null;
+            notifyLivePreview();
+        }
+        if (prefs.showSpecs()) {
+            updateSpecs();
+        } else if (sLiveSpecsData != null || sLiveSnapshot != null) {
+            sLiveSpecsData = null;
+            sLiveSnapshot = null;
+            notifyLivePreview();
+        }
     }
 
     private void applySpecsStyle() {
@@ -1336,51 +1462,36 @@ public class OverlayService extends Service {
         lastSpecsTextSize = specSize;
         lastSpecsColor = color;
         if (specsContainer == null || specRows == null) return;
-        int maxWidth = Math.max(dp(120), screenWidth() - dp(24));
-        for (TextView row : specRows) {
+        int maxWidth = Math.max(dp(120), screenWidth() - dp(48));
+        for (int i = 0; i < specRows.length; i++) {
+            TextView row = specRows[i];
             if (row == null) continue;
-            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, specSize);
+            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, rowTextSizeSp(specSize, i));
             row.setTextColor(color);
             row.setShadowLayer(dp(3), 0f, dp(1), shadowFor(color));
-            row.setGravity(Gravity.START);
+            row.setGravity(Gravity.CENTER);
             row.setMaxWidth(maxWidth);
         }
+        lastSpecsShowBg = prefs.showBackground();
+        applyOverlayChrome(specsContainer.getVisibility() == View.VISIBLE);
         updateSpecsAlignment();
-        boolean showBg = prefs.showBackground();
-        lastSpecsShowBg = showBg;
-        if (showBg) {
-            specsContainer.setPadding(dp(10), dp(6), dp(10), dp(6));
-            GradientDrawable g = new GradientDrawable();
-            g.setColor(0x8C000000);
-            g.setCornerRadius(dp(8));
-            Compat.setBg(specsContainer, g);
-        } else {
-            specsContainer.setPadding(dp(2), dp(2), dp(2), dp(2));
-            Compat.setBg(specsContainer, null);
-        }
         if (lastSpecsData != null) renderSpecsRows(lastSpecsData, true);
     }
 
-    /** 画面信息窗靠近屏幕哪一边就把行对齐到哪一边，右侧贴边时右对齐更整齐 */
-    private boolean specsAlignRight() {
-        if (specsLp == null) return true;
-        float center;
-        if (specsContainer != null && specsContainer.getWidth() > 0) {
-            center = specsLp.x + specsContainer.getWidth() / 2f;
-        } else {
-            float xr = specsFreeXR >= 0f ? specsFreeXR
-                    : (prefs != null ? prefs.specsPosXRatio() : 1f);
-            center = (xr + 0.5f) * screenWidth();
-        }
-        return center >= screenWidth() / 2f;
+    /** 第一行主参数最大，码率行略收，编码参数行再收一点 */
+    private static int rowTextSizeSp(int baseSizeSp, int rowIndex) {
+        float scale = rowIndex == 0 ? 1f : (rowIndex == 1 ? 0.94f : 0.86f);
+        return Math.max(8, Math.round(baseSizeSp * scale));
     }
 
+    /** 画面信息窗各行的宽度不同，统一相对最宽行水平居中，不再随靠左/靠右位置切换对齐方向 */
     private void updateSpecsAlignment() {
         if (specsContainer == null) return;
-        boolean right = specsAlignRight();
-        if (right == specsAlignedRight) return;
-        specsAlignedRight = right;
-        specsContainer.setGravity(right ? Gravity.END : Gravity.START);
+        specsContainer.setGravity(Gravity.CENTER_HORIZONTAL);
+        if (specRows == null) return;
+        for (TextView row : specRows) {
+            if (row != null) row.setGravity(Gravity.CENTER);
+        }
     }
 
     /** 三行分层绘制：分隔符和标签缩小降透明度，数值高亮；编码参数行略小 */
@@ -1408,7 +1519,8 @@ public class OverlayService extends Service {
     private CharSequence buildSpecRow(ScreenInfoSampler.SpecLine line, int rowIndex) {
         int baseSize = prefs.specsTextSizeSp();
         int baseColor = prefs.specsColor();
-        float basePx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, baseSize,
+        float rowBaseSp = rowTextSizeSp(baseSize, rowIndex);
+        float basePx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, rowBaseSp,
                 getResources().getDisplayMetrics());
         SpannableStringBuilder sb = new SpannableStringBuilder();
         int n = line.tokens.size();
@@ -1416,20 +1528,20 @@ public class OverlayService extends Service {
             ScreenInfoSampler.SpecToken token = line.tokens.get(i);
             if (i > 0) {
                 int s = sb.length();
-                sb.append(" · ");
+                sb.append("  ·  ");
                 int e = sb.length();
-                sb.setSpan(new AbsoluteSizeSpan(Math.max(1, Math.round(basePx * 0.80f))),
+                sb.setSpan(new AbsoluteSizeSpan(Math.max(1, Math.round(basePx * 0.78f))),
                         s, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                sb.setSpan(new ForegroundColorSpan(withAlpha(baseColor, 0.38f)),
+                sb.setSpan(new ForegroundColorSpan(withAlpha(baseColor, 0.34f)),
                         s, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             if (token.label != null && token.label.length() > 0) {
                 int s = sb.length();
                 sb.append(token.label).append(' ');
                 int e = sb.length();
-                sb.setSpan(new AbsoluteSizeSpan(Math.max(1, Math.round(basePx * 0.80f))),
+                sb.setSpan(new AbsoluteSizeSpan(Math.max(1, Math.round(basePx * 0.78f))),
                         s, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                sb.setSpan(new ForegroundColorSpan(withAlpha(baseColor, 0.68f)),
+                sb.setSpan(new ForegroundColorSpan(withAlpha(baseColor, 0.62f)),
                         s, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             int s = sb.length();
@@ -1437,12 +1549,13 @@ public class OverlayService extends Service {
             int e = sb.length();
             float scale = 1f;
             float alpha = 1f;
-            if (rowIndex == 2) {
-                scale = 0.92f;
-                alpha = 0.84f;
-            } else if (token.tone == ScreenInfoSampler.TONE_SECONDARY) {
-                scale = 0.88f;
-                alpha = 0.74f;
+            if (token.tone == ScreenInfoSampler.TONE_SECONDARY) {
+                scale = 0.90f;
+                alpha = 0.72f;
+            } else if (rowIndex == 2) {
+                alpha = 0.88f;
+            } else if (rowIndex == 1) {
+                alpha = 0.96f;
             }
             if (scale < 0.999f) {
                 sb.setSpan(new AbsoluteSizeSpan(Math.max(1, Math.round(basePx * scale))),
@@ -1475,29 +1588,24 @@ public class OverlayService extends Service {
     }
 
     /**
-     * 智能排版：还原 v1.17 以前「流量在上、画面信息在下」的合并悬浮窗排版。
+     * 默认排版：还原默认合并样式「流量在上、画面信息在下」的两窗排列。
      *
-     * 旧版只有一个垂直 LinearLayout：子项按最大宽度水平居中，流量行在上，
-     * 画面信息以 2dp 间距贴在下面，整体贴住当前角落。现在两个窗口独立，这里用同样的
-     * 虚拟块算法一起移动：块宽取两窗最大宽度，各自居中，块底边贴住屏幕底部（右下角默认）。
-     * 主窗处于自由位置（拖动过）时按「默认右下角」处理。
+     * 以默认合并样式为基准：块宽取两窗最大宽度，两窗共用同一条水平中心线，
+     * 整体固定在屏幕右下角；窗口宽度或内容变化时由 stackReflowTask 自动重排并保持居中。
      */
     private void arrangeSpecsSmart() {
         if (container == null || lp == null || specsContainer == null || specsLp == null) return;
-        int current = prefs.corner();
-        boolean fromFree = current == Prefs.CORNER_FREE;
-        int corner = fromFree ? Prefs.CORNER_BR : current;
+        // 默认排版始终以右下角为基准，不受主窗当前所在角落或自由位置影响
+        int corner = Prefs.CORNER_BR;
         if (!layoutStackedBlock(corner, true)) return;
-        if (fromFree) {
-            prefs.setCorner(corner);
-            lastCorner = corner;
-        }
+        prefs.setCorner(corner);
+        lastCorner = corner;
         prefs.setStackCorner(corner);
         handler.removeCallbacks(stackReflowTask);
     }
 
     /**
-     * 把两个独立悬浮窗按旧版合并容器的排版规则一次性摆好。
+     * 把两个独立悬浮窗按默认合并容器的排版规则一次性摆好。
      * 返回 false 表示窗口还没量出宽高或屏幕尺寸无效。
      */
     private boolean layoutStackedBlock(int corner, boolean save) {
@@ -1521,7 +1629,7 @@ public class OverlayService extends Service {
         int sh = screenHeight();
         if (sw <= 0 || sh <= 0) return false;
 
-        // 旧版合并容器：透明底时外层内边距 2dp，画面信息 topMargin 2dp。
+        // 默认合并容器：透明底时外层内边距 2dp，画面信息 topMargin 2dp。
         // 两个独立窗口各自已带 2dp 透明内边距，所以窗口顶边要重叠 2dp 才能还原同样的 2dp 文字间距；
         // 有背景时各自是圆角卡片，保留 2dp 窗口间距避免两张卡片叠在一起。
         int gap = specVisible ? (prefs.showBackground() ? dp(2) : -dp(2)) : 0;
@@ -1551,10 +1659,13 @@ public class OverlayService extends Service {
         blockLeft = Math.max(0, Math.min(blockLeft, Math.max(0, sw - blockW)));
         blockTop = Math.max(0, Math.min(blockTop, Math.max(0, sh - blockH)));
 
-        int mainX = blockLeft + (blockW - mainW) / 2;
+        // 两窗以共同块的中心线居中对齐，不再按左右角落贴同一边
+        int blockCenter = blockLeft + blockW / 2;
+        int mainX = blockCenter - mainW / 2;
         int mainY = blockTop;
-        int specX = blockLeft + (blockW - specW) / 2;
+        int specX = blockCenter - specW / 2;
         int specY = blockTop + mainH + gap;
+        updateTrafficAlignment();
 
         int[] mainLoc = new int[2];
         container.getLocationOnScreen(mainLoc);
@@ -1802,6 +1913,7 @@ public class OverlayService extends Service {
                 lp.x = clampX(lp.x);
                 lp.y = clampY(lp.y);
             }
+            updateTrafficAlignment();
             return;
         }
 
@@ -1844,6 +1956,7 @@ public class OverlayService extends Service {
         lp.gravity = Gravity.TOP | Gravity.START;
         lp.x = targetX - originX;
         lp.y = targetY - originY;
+        updateTrafficAlignment();
     }
 
     /** 左边界 0，右边界 = 屏幕宽 - 窗口宽，这样能真正贴到屏幕最右侧 */
@@ -1868,10 +1981,12 @@ public class OverlayService extends Service {
         if (container == null) return;
         int size = prefs.textSizeSp();
         boolean showBg = prefs.showBackground();
+        boolean sizeChanged = size != lastTextSize;
 
         tvDown.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         tvUp.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         lastTextSize = size;
+        if (sizeChanged) trafficColW = 0;
 
         tvDown.setVisibility(prefs.showDown() ? View.VISIBLE : View.GONE);
         tvUp.setVisibility(prefs.showUp() ? View.VISIBLE : View.GONE);
@@ -1906,6 +2021,31 @@ public class OverlayService extends Service {
         lastShowBg = showBg;
     }
 
+    /** 画面信息悬浮窗的卡片外观；流量悬浮窗保持旧版内边距与圆角 */
+    private void applyOverlayChrome(boolean specVisible) {
+        if (prefs == null) return;
+        if (specVisible && specsContainer != null) {
+            styleOverlayChrome(specsContainer, prefs.showBackground());
+        }
+    }
+
+    private void styleOverlayChrome(View v, boolean showBg) {
+        if (v == null) return;
+        if (!showBg) {
+            Compat.setBg(v, null);
+            v.setPadding(dp(2), dp(2), dp(2), dp(2));
+            return;
+        }
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(CARD_FILL);
+        g.setCornerRadius(dp(CARD_RADIUS_DP));
+        g.setStroke(Math.max(1, dp(1)), CARD_STROKE);
+        // 旧系统 setBackgroundDrawable 可能按背景 padding 重算内边距，先换背景再显式设 padding
+        Compat.setBg(v, g);
+        v.setPadding(dp(CARD_PAD_H_DP), dp(CARD_PAD_V_DP),
+                dp(CARD_PAD_H_DP), dp(CARD_PAD_V_DP));
+    }
+
     /** 深色文字配浅色阴影，浅色文字配深色阴影，任何背景都看得清 */
     private int shadowFor(int color) {
         int r = (color >> 16) & 0xFF;
@@ -1916,24 +2056,47 @@ public class OverlayService extends Service {
     }
 
     /**
-     * MiSans 是比例字体，数字宽度不等宽。
-     * 给左右两段文本锁定同一宽度，读数跳动时悬浮窗不会左右抖。
+     * 流量两列使用紧凑固定宽列：列宽取本次运行中已出现的最宽读数，只扩不缩；
+     * 同一字号下读数跳动时列宽保持不变，又不会像按 999.9GB/s 预留那样留下大片空白。
      */
     private void lockWidth() {
         if (tvDown == null || tvUp == null) return;
-        int w = (int) Math.ceil(tvDown.getPaint().measureText("↓ 999.9GB/s")) + dp(2);
-        LinearLayout.LayoutParams p1 = (LinearLayout.LayoutParams) tvDown.getLayoutParams();
+        int w = trafficColW;
+        if (tvUp.getVisibility() == View.VISIBLE) {
+            w = Math.max(w, measureTrafficWidth(tvUp));
+        }
+        if (tvDown.getVisibility() == View.VISIBLE) {
+            w = Math.max(w, measureTrafficWidth(tvDown));
+        }
+        if (w <= 0) w = dp(24);
+        trafficColW = w;
+        LinearLayout.LayoutParams p1 = (LinearLayout.LayoutParams) tvUp.getLayoutParams();
         if (p1 != null && p1.width != w) {
             p1.width = w;
-            tvDown.setLayoutParams(p1);
+            tvUp.setLayoutParams(p1);
         }
-        LinearLayout.LayoutParams p2 = (LinearLayout.LayoutParams) tvUp.getLayoutParams();
+        LinearLayout.LayoutParams p2 = (LinearLayout.LayoutParams) tvDown.getLayoutParams();
         if (p2 != null && p2.width != w) {
             p2.width = w;
-            tvUp.setLayoutParams(p2);
+            tvDown.setLayoutParams(p2);
         }
-        tvDown.setGravity(Gravity.CENTER);
+        updateTrafficAlignment();
+    }
+
+    private int measureTrafficWidth(TextView tv) {
+        CharSequence text = tv.getText();
+        if (text == null || text.length() == 0) return 0;
+        float width = android.text.Layout.getDesiredWidth(text, tv.getPaint());
+        return (int) Math.ceil(width) + dp(1);
+    }
+
+    /** 流量两列各自在固定列宽内水平居中，与画面信息窗的居中对齐保持一致 */
+    private void updateTrafficAlignment() {
+        if (prefs == null || container == null || row == null || tvUp == null || tvDown == null) return;
         tvUp.setGravity(Gravity.CENTER);
+        tvDown.setGravity(Gravity.CENTER);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        container.setGravity(Gravity.CENTER_HORIZONTAL);
     }
 
     private void pushLayout() {
@@ -2183,14 +2346,42 @@ public class OverlayService extends Service {
         if (container == null) return;
         long[] r = sampler.sample();
         lastRxRate = r[0];
-        tvDown.setText("↓ " + Fmt.speedForOverlay(r[0]));
-        tvUp.setText("↑ " + Fmt.speedForOverlay(r[1]));
+        String down = Fmt.speedForOverlay(r[0]);
+        String up = Fmt.speedForOverlay(r[1]);
+        sLiveDownRate = down;
+        sLiveUpRate = up;
+        tvDown.setText(buildTrafficText("↓", down, prefs.colorDown()));
+        tvUp.setText(buildTrafficText("↑", up, prefs.colorUp()));
+        lockWidth();
+        notifyLivePreview();
+    }
+
+    /** 箭头略小并降低透明度，数值保持主色主字号，弱化方向符号的抢眼程度 */
+    private CharSequence buildTrafficText(String arrow, String value, int color) {
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        sb.append(arrow);
+        int end = sb.length();
+        float basePx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
+                prefs.textSizeSp(), getResources().getDisplayMetrics());
+        sb.setSpan(new AbsoluteSizeSpan(Math.max(1, Math.round(basePx * 0.82f))), 0, end,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new ForegroundColorSpan(withAlpha(color, 0.62f)), 0, end,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.append(' ').append(value);
+        return sb;
     }
 
     /** 刷新独立画面信息悬浮窗；关闭显示或未挂窗时直接跳过，不做任何采集 */
     private void updateSpecs() {
+        if (!prefs.showSpecs()) {
+            if (sLiveSpecsData != null || sLiveSnapshot != null) {
+                sLiveSpecsData = null;
+                sLiveSnapshot = null;
+                notifyLivePreview();
+            }
+            return;
+        }
         if (specsContainer == null || specRows == null || specsSampler == null) return;
-        if (!prefs.showSpecs()) return;
         ScreenInfoSampler.SpecsData data;
         try {
             data = specsSampler.sampleData(lastRxRate);
@@ -2198,6 +2389,9 @@ public class OverlayService extends Service {
             data = null;
         }
         if (data == null) data = new ScreenInfoSampler.SpecsData();
+        sLiveSnapshot = specsSampler.lastSnapshot();
+        sLiveSpecsData = data;
+        notifyLivePreview();
         boolean hideEmpty = prefs.specsHideEmpty();
         if (data.isEmpty()) {
             if (hideEmpty) {

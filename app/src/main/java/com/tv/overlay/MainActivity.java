@@ -550,6 +550,7 @@ public class MainActivity extends Activity {
         if (defaultFocus != null) {
             tabs[index].setNextFocusRightId(PAGE_DEFAULT_FOCUS[index]);
         }
+        if (index == 2) updateLivePreview();
     }
 
     @Override
@@ -579,7 +580,8 @@ public class MainActivity extends Activity {
     private final Runnable refreshHintTask = new Runnable() {
         @Override
         public void run() {
-            updateHint();
+            // 排版 / 微调在服务线程里稍后落盘；刷新时一并同步位置标签、键盘摘要和提示
+            if (resumed) updateUi();
         }
     };
 
@@ -716,22 +718,17 @@ public class MainActivity extends Activity {
         tvHint.postDelayed(refreshHintTask, 140);
     }
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        // 设置页在前台时先摘掉实际悬浮窗：小米电视在离开带系统窗口的应用时会强停进程，
-        // 摘窗不会停止服务/无障碍绑定，离开后宽限 1.2 秒自动挂回。
-        OverlayService.onUiStarted(this);
-    }
-
-    @Override
-    protected void onStop() {
-        OverlayService.onUiStopped(this);
-        super.onStop();
-    }
+    private final Runnable livePreviewListener = new Runnable() {
+        @Override
+        public void run() {
+            if (resumed) updateLivePreview();
+        }
+    };
 
     @Override
     protected void onPause() {
+        OverlayService.setLivePreviewListener(null);
+        OverlayService.detachUiHost();
         resumed = false;
         handler.removeCallbacks(systemTick);
         super.onPause();
@@ -747,10 +744,17 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        android.view.View decor = getWindow().getDecorView();
+        decor.post(() -> {
+            if (resumed && !isFinishing()) {
+                OverlayService.attachUiHost(getApplicationContext(), getWindowManager(), decor.getWindowToken());
+            }
+        });
         if (!prefs.showSpecs() && prefs.keypadTarget() != Prefs.KEYPAD_TARGET_MAIN) {
             prefs.setKeypadTarget(Prefs.KEYPAD_TARGET_MAIN);
         }
         updateUi();
+        OverlayService.setLivePreviewListener(livePreviewListener);
         handler.removeCallbacks(systemTick);
         handler.postDelayed(systemTick, 1000L);
         healIfNeeded();
@@ -1043,16 +1047,22 @@ public class MainActivity extends Activity {
         boolean keepAlive = RevivalSetup.supportsKeepAlive();
         boolean accSupported = OverlayAccessibilityService.supportsAccessibilityOverlay();
         boolean accOk = accSupported && OverlayAccessibilityService.isEnabled(this);
+        boolean notifySupported = RevivalSetup.supportsNotificationListener();
+        boolean notifyOk = notifySupported && RevivalSetup.isNotificationAccessGranted(this);
         boolean usageOk = hasUsageAccess();
 
-        View rowAcc = findViewById(R.id.row_accessibility);
-        if (rowAcc != null) rowAcc.setVisibility(accSupported ? View.VISIBLE : View.GONE);
+        // 无障碍与小米澎湃OS保活合并在同一张卡片里，旧系统两项都不支持时才隐藏整卡
+        View rowGuard = findViewById(R.id.row_guard);
+        if (rowGuard != null) {
+            rowGuard.setVisibility((accSupported || notifySupported) ? View.VISIBLE : View.GONE);
+        }
         View grantAcc = findViewById(R.id.btn_grant_accessibility);
         if (grantAcc != null) grantAcc.setVisibility(accSupported ? View.VISIBLE : View.GONE);
         if (tvAccPerm != null) {
             tvAccPerm.setVisibility(accSupported ? View.VISIBLE : View.GONE);
             if (accSupported) {
-                setPill(tvAccPerm, getString(accOk ? R.string.status_on : R.string.status_off),
+                setPill(tvAccPerm, getString(R.string.perm_acc_pill_fmt,
+                                getString(accOk ? R.string.status_on : R.string.status_off)),
                         accOk ? PILL_OK : PILL_NEUTRAL);
             }
         }
@@ -1063,12 +1073,6 @@ public class MainActivity extends Activity {
             setPill(tvOverlayPerm, grantText(overlayOk), overlayOk ? PILL_OK : PILL_ERR);
         }
 
-        boolean notifySupported = RevivalSetup.supportsNotificationListener();
-        boolean notifyOk = notifySupported && RevivalSetup.isNotificationAccessGranted(this);
-        View rowNotify = findViewById(R.id.row_notify);
-        if (rowNotify != null) {
-            rowNotify.setVisibility(notifySupported ? View.VISIBLE : View.GONE);
-        }
         if (tvNotifyPerm != null) {
             tvNotifyPerm.setVisibility(notifySupported ? View.VISIBLE : View.GONE);
         }
@@ -1077,7 +1081,8 @@ public class MainActivity extends Activity {
             grantNotify.setVisibility(notifySupported ? View.VISIBLE : View.GONE);
         }
         if (notifySupported) {
-            setPill(tvNotifyPerm, grantText(notifyOk), notifyOk ? PILL_OK : PILL_NEUTRAL);
+            setPill(tvNotifyPerm, getString(R.string.perm_notify_pill_fmt, grantText(notifyOk)),
+                    notifyOk ? PILL_OK : PILL_NEUTRAL);
         }
         tvVersion.setText(getString(R.string.version_line_fmt, currentVersionName()));
         if (tvAboutVersion != null) tvAboutVersion.setText("v" + currentVersionName());
@@ -1275,6 +1280,41 @@ public class MainActivity extends Activity {
         if (previewSpecsBox != null) {
             Compat.setBg(previewSpecsBox, previewBoxBg(bg, 0x5563E0B3));
         }
+        updateLivePreview();
+    }
+
+    /** 样式页主预览：使用实时速率和原始画面快照，并按当前字段开关与显示选项即时拼装 */
+    private void updateLivePreview() {
+        String up = OverlayService.liveUpRate();
+        String down = OverlayService.liveDownRate();
+        if (tvFlowUp != null) tvFlowUp.setText("↑ " + (up != null ? up : "--"));
+        if (tvFlowDown != null) tvFlowDown.setText("↓ " + (down != null ? down : "--"));
+
+        ScreenInfoSampler.SpecsData data = ScreenInfoSampler.buildSpecs(
+                this, prefs, OverlayService.liveSpecsSnapshot());
+        if (data != null && !data.isEmpty()) {
+            setPreviewSpecLine(tvSpecsPreview1, data.line1);
+            setPreviewSpecLine(tvSpecsPreview2, data.line2);
+            setPreviewSpecLine(tvSpecsPreview3, data.line3);
+        } else {
+            if (tvSpecsPreview1 != null) {
+                tvSpecsPreview1.setVisibility(View.VISIBLE);
+                tvSpecsPreview1.setText(R.string.specs_preview_empty);
+            }
+            setPreviewSpecLine(tvSpecsPreview2, null);
+            setPreviewSpecLine(tvSpecsPreview3, null);
+        }
+    }
+
+    private void setPreviewSpecLine(TextView tv, ScreenInfoSampler.SpecLine line) {
+        if (tv == null) return;
+        if (line == null || line.isEmpty()) {
+            tv.setText("");
+            tv.setVisibility(View.GONE);
+            return;
+        }
+        tv.setVisibility(View.VISIBLE);
+        tv.setText(line.plain());
     }
 
     private void updatePositionPreview() {
@@ -1362,6 +1402,7 @@ public class MainActivity extends Activity {
         @Override
         public void run() {
             if (!resumed) return;
+            updateLivePreview();
             updateSystemUi();
             handler.postDelayed(this, 1000L);
         }
@@ -1372,6 +1413,12 @@ public class MainActivity extends Activity {
             OverlayService.requestSpecsRefresh();
         } catch (Throwable ignored) {
         }
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (resumed) updateLivePreview();
+            }
+        }, 260L);
     }
 
     private void onSpecsClicked() {

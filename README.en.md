@@ -37,7 +37,7 @@ Version 2.0 uses the name 电视悬浮窗 (TV Overlay). The earlier name was "TV
 
 - Shows total upload and download speed and refreshes once per second. Upload is on the left and download on the right; the unit switches automatically between B, KB, MB and GB.
 - You can drag it anywhere or snap it to a screen corner. The on-screen direction keypad moves it in steps, and its centre key returns it to the middle of the screen.
-- While position lock is on, dragging, arrow keys, corner keys, the centre key and Smart layout leave the window where it is.
+- While position lock is on, dragging, arrow keys, corner keys, the centre key and Default layout leave the window where it is.
 - The background can be translucent or transparent. Text size, upload colour and download colour are adjustable.
 
 ### Display info window
@@ -72,7 +72,7 @@ Android's public APIs expose only the current display output's mode, resolution 
 - Settings uses the same 960×540dp reference canvas, scales dp/sp from the actual screen resolution and fills the screen. TV UI overrides and emulated resolutions no longer produce a top black band or bottom clipping.
 - The D-pad moves focus, OK confirms or toggles, Back returns to the sidebar, and number keys 1–4 switch pages directly.
 - The target button below the direction keypad switches control between the speed window and the display info window. Corner keys, arrow keys and the centre key then move the selected window.
-- Smart layout asks for confirmation first. Once confirmed, it arranges the two windows in the old combined layout: speed window on top, display info below, centred horizontally on the wider window and anchored to the current corner (bottom-right by default).
+- Default layout asks for confirmation first. Once confirmed, it arranges the two windows in the default combined style at the bottom-right: speed window on top, display info below, both centred on a shared vertical centre line. When either window changes width or content, the pair reflows automatically to stay centred.
 
 ### Background and updates
 
@@ -83,12 +83,12 @@ Android's public APIs expose only the current display output's mode, resolution 
 
 ## Install and upgrade
 
-Download `TVOverlay-2.0.apk` from the Releases page and copy it to the TV or box, or use adb:
+Download `TVOverlay-2.0.1.apk` from the Releases page and copy it to the TV or box, or use adb:
 
 ```bash
 adb connect <TV-IP>:5555
 # 2.0 uses the new package name com.tv.overlay and does not replace the old com.tvtraffic.overlay app; install it as a new app:
-adb install -r TVOverlay-2.0.apk
+adb install -r TVOverlay-2.0.1.apk
 ```
 
 > The APK in Releases is signed with the Android debug certificate and is intended for direct installation. If you plan to distribute it to others or publish it on an app store, sign it with your own keystore.

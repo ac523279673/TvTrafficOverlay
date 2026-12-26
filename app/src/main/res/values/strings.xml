@@ -10,12 +10,14 @@
     <string name="section_permissions">Permissions</string>
     <string name="perm_overlay_checking">Overlay permission: checking…</string>
     <string name="perm_usage_checking">Traffic stats permission: checking…</string>
-    <string name="perm_acc_checking">Accessibility service: checking…</string>
-    <string name="perm_notify_checking">Notification access: checking…</string>
+    <string name="perm_acc_checking">Accessibility: checking…</string>
+    <string name="perm_notify_checking">Keep-alive: checking…</string>
     <string name="perm_overlay_fmt">Overlay permission: %1$s</string>
     <string name="perm_usage_fmt">Traffic stats permission: %1$s</string>
     <string name="perm_acc_fmt">Accessibility service: %1$s</string>
     <string name="perm_notify_fmt">Notification access (keep-alive): %1$s</string>
+    <string name="perm_acc_pill_fmt">Accessibility: %1$s</string>
+    <string name="perm_notify_pill_fmt">Keep-alive: %1$s</string>
     <string name="version_line_fmt">Version %1$s</string>
     <string name="perm_overlay_accessibility">Overlay permission: provided by the accessibility service</string>
     <string name="status_granted">granted</string>
@@ -77,7 +79,7 @@
     <string name="btn_spec_values_only_off">Values only: off</string>
     <string name="btn_specs_size_minus">Info font -</string>
     <string name="btn_specs_size_plus">Info font +</string>
-    <string name="btn_specs_layout">Smart layout</string>
+    <string name="btn_specs_layout">Default layout</string>
     <string name="spec_lbl_source">Source</string>
     <string name="spec_lbl_mode">Picture mode</string>
     <string name="spec_lbl_res">Resolution</string>
@@ -90,8 +92,9 @@
     <string name="spec_lbl_pixfmt">Pixel format</string>
     <string name="spec_toggle_on_fmt">%1$s: on</string>
     <string name="spec_toggle_off_fmt">%1$s: off</string>
-    <string name="specs_desc">Display info sits in its own overlay window. You can drag it anywhere; it defaults to the bottom-right corner. Smart layout restores the old combined look: the speed window on top, display info below, both centred and anchored to the current corner; if the speed window is at a free position, Smart layout moves the pair to the bottom-right by default. It has three lines: source, actual picture mode (DV, HDR10+, HDR10, HLG, SDR), resolution and frame rate on line 1; total, video and audio bitrate on line 2; decoder, bit depth and pixel format on line 3. Each item has its own toggle above, and font size and colour are set separately in settings, not shared with the speed text. Turn on “Values only” to drop the labels from the bitrate and codec lines and keep just the values. Display info can be turned on without Shizuku or root; by default it shows the current HDMI/display output mode, resolution and refresh rate. With Shizuku or root it upgrades to the actual SurfaceFlinger picture: the video layer’s dataspace gives the actual HDR mode, sourceCrop gives the resolution, and media.metrics gives the decoder. The player-reported mode is not used. With root, the app reads the active video and audio tracks inside the player process; total bitrate adds both tracks, and local files use file size × 8 ÷ duration. If no data is available it shows --, never a whole-device or app network speed. It does not touch the UI or read the screen.</string>
+    <string name="specs_desc">Display info sits in its own overlay window. You can drag it anywhere; it defaults to the bottom-right corner. Default layout applies the default combined style at the bottom-right: the speed window on top, display info below, both centred on a shared vertical centre line; the pair reflows automatically to stay centred when either window\'s width or content changes. It has three lines: source, actual picture mode (DV, HDR10+, HDR10, HLG, SDR), resolution and frame rate on line 1; total, video and audio bitrate on line 2; decoder, bit depth and pixel format on line 3. Each item has its own toggle above, and font size and colour are set separately in settings, not shared with the speed text. Turn on “Values only” to drop the labels from the bitrate and codec lines and keep just the values. Display info can be turned on without Shizuku or root; by default it shows the current HDMI/display output mode, resolution and refresh rate. With Shizuku or root it upgrades to the actual SurfaceFlinger picture: the video layer’s dataspace gives the actual HDR mode, sourceCrop gives the resolution, and media.metrics gives the decoder. The player-reported mode is not used. With root, the app reads the active video and audio tracks inside the player process; total bitrate adds both tracks, and local files use file size × 8 ÷ duration. If no data is available it shows --, never a whole-device or app network speed. It does not touch the UI or read the screen.</string>
     <string name="specs_placeholder" translatable="false">HDMI · SDR · ---- · --</string>
+    <string name="specs_preview_empty">No picture data</string>
     <string name="specs_source_player">Player</string>
     <string name="specs_source_realtime">Live</string>
     <string name="specs_source_hdmi">HDMI</string>
@@ -102,13 +105,13 @@
     <string name="label_up">Upload</string>
 
     <string name="hint_pos_fmt">Position: %1$s · Speed font: %2$dsp · Info font: %3$dsp</string>
-    <string name="hint_move">Use the direction keypad to place the overlay: the four corner arrows snap it to that corner, and the arrows nudge it by the current step. Tap Step to change the distance, or the middle ◎ to return to the screen center. The Keypad target button below the keypad switches between the speed window and the Picture info window; after switching, the corner keys, arrows and ◎ move the Picture info window instead. If Picture info is off, tapping it reminds you to turn it on first. Display info can still be dragged separately. Smart layout rearranges both overlays in the old combined style: speed window on top, Picture info below, centred within the wider window and anchored to the current corner (bottom-right by default when the speed window is at a free position); it asks for confirmation before moving. While position lock is on, all of these moves are disabled and tapping them reminds you to unlock first.</string>
+    <string name="hint_move">Use the direction keypad to place the overlay: the four corner arrows snap it to that corner, and the arrows nudge it by the current step. Tap Step to change the distance, or the middle ◎ to return to the screen center. The Keypad target button below the keypad switches between the speed window and the Picture info window; after switching, the corner keys, arrows and ◎ move the Picture info window instead. If Picture info is off, tapping it reminds you to turn it on first. Display info can still be dragged separately. Default layout rearranges both overlays in the default combined style at the bottom-right: speed window on top, Picture info below, both centred on a shared vertical centre line; the pair reflows automatically when either window\'s width or content changes. It asks for confirmation before moving. While position lock is on, all of these moves are disabled and tapping them reminds you to unlock first.</string>
     <string name="hint_no_focus">The overlay never takes over the remote, so other apps keep their keys.</string>
     <string name="hint_font">Font: MiSans (open source by Xiaomi, free for commercial use)</string>
-    <string name="hint_specs">Picture info can be turned on without Shizuku or root: by default it shows the current HDMI/display output mode, resolution and refresh rate, and upgrades to actual picture capture when Shizuku or root is available. It appears in its own overlay window that can be dragged separately and defaults to the bottom-right corner. Smart layout asks before rearranging, then restores the old combined look: speed window on top, display info below, centred and anchored to the current corner; if the speed window is at a free position, the pair goes to the bottom-right by default. It has three lines: source, actual picture mode (DV, HDR10+, HDR10, HLG, SDR), resolution and frame rate on line 1; total, video and audio bitrate on line 2; decoder, bit depth and pixel format on line 3. Each item can be toggled on the “Style &amp; info” tab. Font size and colour are also set separately there, not shared with the speed text. Turn on “Values only” to hide the labels on the bitrate and codec lines and show the values alone. While position lock is on, neither overlay, the direction keypad nor Smart layout can move anything.
+    <string name="hint_specs">Picture info can be turned on without Shizuku or root: by default it shows the current HDMI/display output mode, resolution and refresh rate, and upgrades to actual picture capture when Shizuku or root is available. It appears in its own overlay window that can be dragged separately and defaults to the bottom-right corner. Default layout asks before rearranging, then applies the default combined style at the bottom-right: speed window on top, display info below, centred; the pair reflows automatically when either window\'s width or content changes. It has three lines: source, actual picture mode (DV, HDR10+, HDR10, HLG, SDR), resolution and frame rate on line 1; total, video and audio bitrate on line 2; decoder, bit depth and pixel format on line 3. Each item can be toggled on the “Style &amp; info” tab. Font size and colour are also set separately there, not shared with the speed text. Turn on “Values only” to hide the labels on the bitrate and codec lines and show the values alone. While position lock is on, neither overlay, the direction keypad nor Default layout can move anything.
 With Shizuku or root, mode, resolution and decoder come from the current SurfaceFlinger composition, not from what the player reports. With root, the app reads the active video and audio tracks inside the player process, and the total bitrate adds both tracks. This covers Media3/ExoPlayer apps such as Hongguo TV, while local files are calculated as file size × 8 ÷ duration. If no real data is available it shows --, never a whole-device or app network speed.
 After leaving a video, it shows only the current HDMI or display output mode and resolution. It does not operate the UI or read the screen.</string>
-    <string name="hint_accessibility">Xiaomi TV and HyperOS have one restriction: when an app leaves the foreground or goes to standby, the system force-stops it if it keeps an overlay window. Open “TV Overlay” in Settings → Accessibility. The app then briefly removes the overlay on its own Settings/Ranking screens and before standby, and restores it about 1.2 seconds after leaving, so the accessibility service is not disabled; the overlay stays visible when returning Home from other apps.\nThe accessibility service only hosts the overlay and checks whether the FN TV player is in the foreground. It does not read screen text or listen to/send keys. Without Shizuku or root, Picture info shows the current display output; with them it reads the actual picture. Other video apps are detected from SurfaceFlinger video layers.\nOn Android 13/14, if the accessibility switch is greyed out or says “Restricted settings” after sideloading, allow “Restricted settings” in Settings → Apps → TV Overlay, or run on a computer:\nadb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow\nOn HyperOS, if it is still force-stopped, also run:\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW default</string>
+    <string name="hint_accessibility">Xiaomi TV and HyperOS have one restriction: when an app leaves the foreground or goes to standby, the system force-stops it if it keeps an overlay window. Open “TV Overlay” in Settings → Accessibility. On its own Settings and ranking screens the app temporarily hosts the overlay inside its app window so it stays visible, then returns to an accessibility overlay about 1.2 seconds after leaving those screens. Before standby the overlay is briefly removed so the accessibility service is not disabled; the overlay stays visible when returning Home from other apps.\nThe accessibility service only hosts the overlay and checks whether the FN TV player is in the foreground. It does not read screen text or listen to/send keys. Without Shizuku or root, Picture info shows the current display output; with them it reads the actual picture. Other video apps are detected from SurfaceFlinger video layers.\nOn Android 13/14, if the accessibility switch is greyed out or says “Restricted settings” after sideloading, allow “Restricted settings” in Settings → Apps → TV Overlay, or run on a computer:\nadb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow\nOn HyperOS, if it is still force-stopped, also run:\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW default</string>
     <string name="acc_service_desc">Shows live network speed on top of the screen and hosts the accessibility overlay window. It only listens to window-state changes to know whether FN TV’s player is in the foreground; it never reads window text, listens to keys or performs automation.</string>
     <string name="hint_keepalive">Keep-alive: with Notification access turned on, the system restarts the app and restores the overlay if its process is cleared. This permission is used only for keep-alive and never reads notifications.\nRun these two commands on a computer to write the accessibility service back if it is removed:\nadb shell cmd notification allow_listener %2$s\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="hint_legacy_no_keepalive">Android 4.0–5.1 does not provide Xiaomi TV / HyperOS keep-alive. Grant the standard overlay permission; auto-start still works.</string>
@@ -123,10 +126,10 @@ After leaving a video, it shows only the current HDMI or display output mode and
     <string name="toast_locked_on">Position locked; keypad moves and dragging are off</string>
     <string name="toast_locked_off">Position unlocked</string>
     <string name="specs_layout_confirm_title">Rearrange the layout?</string>
-    <string name="specs_layout_confirm_msg">This rearranges both overlays in the old combined style: speed window on top, display info below, centred within the wider window and anchored to the current corner; if the speed window is at a free position, the pair goes to the bottom-right by default.</string>
+    <string name="specs_layout_confirm_msg">This rearranges both overlays in the default combined style at the bottom-right: speed window on top, display info below, both centred on a shared vertical centre line; the pair reflows automatically when either window\'s width or content changes.</string>
     <string name="specs_layout_confirm_ok">Rearrange</string>
-    <string name="toast_specs_layout_off">Turn on the display info window before using Smart layout</string>
-    <string name="toast_specs_layout_done">Rearranged in the old combined style</string>
+    <string name="toast_specs_layout_off">Turn on the display info window before using Default layout</string>
+    <string name="toast_specs_layout_done">Rearranged in the default combined style</string>
     <string name="toast_need_usage">Grant the traffic stats permission first</string>
     <string name="toast_missing_overlay_perm">Overlay permission is missing. Grant it, or turn on the accessibility service on Xiaomi TV</string>
     <string name="toast_open_overlay_page">Turn on “Display over other apps”</string>
@@ -298,7 +301,7 @@ Note: Shizuku cannot provide the real video bitrate (shows --); grant root to th
     <string name="section_lock">Position lock</string>
     <string name="section_layout_actions">Layout &amp; tools</string>
     <string name="layout_hint">Corners snap · arrows nudge by step</string>
-    <string name="smart_layout_hint">Old combined style: speed on top, info below, centred; bottom-right by default</string>
+    <string name="smart_layout_hint">Default combined style: speed on top, info below, centred at the bottom-right</string>
     <string name="style_hint">The traffic window style is independent of the info window</string>
     <string name="specs_fields_label">Shown fields</string>
     <string name="section_keepalive">Auto start</string>
@@ -320,7 +323,7 @@ Note: Shizuku cannot provide the real video bitrate (shows --); grant root to th
     <string name="deck_page_sub_perms_legacy">Grant the essentials and restore overlays after boot</string>
     <string name="deck_page_eyebrow_layout">02 / POSITION &amp; LAYOUT</string>
     <string name="deck_page_title_layout">Layout</string>
-    <string name="deck_page_sub_layout">Nudge both windows with the remote, or restore the old combined layout.</string>
+    <string name="deck_page_sub_layout">Nudge both windows with the remote, or apply the default combined style.</string>
     <string name="deck_page_eyebrow_style">03 / STYLE &amp; TELEMETRY</string>
     <string name="deck_page_title_style">Style &amp; info</string>
     <string name="deck_page_sub_style">Tune font size, colour, background and fields for each window.</string>
@@ -334,6 +337,8 @@ Note: Shizuku cannot provide the real video bitrate (shows --); grant root to th
     <string name="deck_perm_overlay_desc">Draw the traffic window over other apps</string>
     <string name="deck_perm_usage_title">Traffic stats</string>
     <string name="deck_perm_usage_desc">Read app usage ranking and live speed</string>
+    <string name="deck_perm_guard_title">Accessibility &amp; keep-alive</string>
+    <string name="deck_perm_guard_desc">Guards the background service; Xiaomi HyperOS uses notification access to revive it</string>
     <string name="deck_perm_acc_title">Accessibility</string>
     <string name="deck_perm_acc_desc">Guards the background service from cleanup</string>
     <string name="deck_perm_notify_title">Xiaomi HyperOS keep-alive</string>
@@ -350,28 +355,28 @@ Note: Shizuku cannot provide the real video bitrate (shows --); grant root to th
     <string name="deck_system_note">No grant: system display mode and resolution. Shizuku: actual picture mode, frame rate and codec details. root: adds the real bitrate.</string>
     <string name="deck_position_title">Position</string>
     <string name="deck_position_sub">Corner snap · arrows nudge by step</string>
-    <string name="deck_position_footer">Locking position disables the keypad and smart layout</string>
+    <string name="deck_position_footer">Locking position disables the keypad and default layout</string>
     <string name="deck_keypad_tag">D-PAD NUDGE</string>
     <string name="deck_keypad_hint">Corner keys snap directly; arrows nudge by the current step; ◎ returns to screen centre.</string>
     <string name="deck_flow_sub">Live upload / download style</string>
     <string name="deck_flow_sample_tag">LIVE SAMPLE / ADAPTIVE</string>
     <string name="deck_specs_preview_sub">Picture mode · resolution · frame rate · bitrate · codec</string>
     <string name="deck_specs_sample_tag">LIVE SAMPLE / SHIZUKU</string>
-    <string name="deck_specs_sample_1">System · SDR · adaptive resolution · 60Hz</string>
+    <string name="deck_specs_sample_1">System · SDR · adaptive resolution · 60 Hz</string>
     <string name="deck_specs_sample_2">4.8 Mbps · 4.5 Mbps · 0.3 Mbps</string>
-    <string name="deck_specs_sample_3">HEVC · 10 bit · P010</string>
+    <string name="deck_specs_sample_3">HEVC · 8 bit · YUV420P</string>
     <string name="deck_color_title">Text colour</string>
-    <string name="deck_lock_sub">Keypad and Smart layout are disabled while locked</string>
+    <string name="deck_lock_sub">Keypad and Default layout are disabled while locked</string>
     <string name="deck_values_sub">Hide field names</string>
     <string name="deck_hide_empty_sub">Hide -- placeholders</string>
     <string name="deck_specs_items_tag">10 ITEMS</string>
     <string name="deck_specs_hint">Each field toggles independently; info window size and colour are independent of the speed text.</string>
     <string name="deck_tools_title">Layout &amp; tools</string>
     <string name="deck_tools_tag">ARRANGE / UTILS</string>
-    <string name="deck_smart_preview_title">Smart layout preview</string>
-    <string name="deck_smart_preview_sub">Old combined style · linked windows</string>
+    <string name="deck_smart_preview_title">Default layout preview</string>
+    <string name="deck_smart_preview_sub">Default combined style · linked windows</string>
     <string name="deck_smart_preview_footer">Centred to the widest window</string>
-    <string name="deck_smart_preview_badge">Old combined style</string>
+    <string name="deck_smart_preview_badge">Default combined style</string>
     <string name="deck_about_sub">GitHub Releases channel</string>
     <string name="deck_about_tag">RELEASES</string>
     <string name="deck_changes_title">LATEST CHANGES</string>

@@ -104,6 +104,7 @@ public class AppUsageActivity extends Activity {
     private boolean firstLoad = true;
     private volatile boolean loading = false;
     private volatile boolean alive = true;
+    private boolean uiResumed = false;
 
     private final Collator collator = Collator.getInstance(Locale.getDefault());
 
@@ -247,16 +248,22 @@ public class AppUsageActivity extends Activity {
     }
 
     @Override
-    protected void onStart() {
-        super.onStart();
-        // 排行页同样属于本应用前台页面：先摘掉实际悬浮窗，避免离开时被小米电视强停
-        OverlayService.onUiStarted(this);
+    protected void onResume() {
+        super.onResume();
+        uiResumed = true;
+        android.view.View decor = getWindow().getDecorView();
+        decor.post(() -> {
+            if (uiResumed && !isFinishing()) {
+                OverlayService.attachUiHost(getApplicationContext(), getWindowManager(), decor.getWindowToken());
+            }
+        });
     }
 
     @Override
-    protected void onStop() {
-        OverlayService.onUiStopped(this);
-        super.onStop();
+    protected void onPause() {
+        uiResumed = false;
+        OverlayService.detachUiHost();
+        super.onPause();
     }
 
     @Override
